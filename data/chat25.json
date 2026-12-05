@@ -1,0 +1,905 @@
+{
+  "turns": [
+    {
+      "id": "20261205171740408362",
+      "user": "В Day 23 какой порог у reranker?",
+      "answer": "В Day 23 порог (threshold) у reranker равен -2.0.",
+      "citations": [
+        {
+          "chunk_id": "structural:3cb2a26ffe8b57a6",
+          "source": "docs/day23-rerank.md",
+          "section": "Поисковые режимы",
+          "quote": "Параметры сравнения: `top-N=20`, `top-K=5`, `threshold=-2.0`.",
+          "verified": true,
+          "reason": ""
+        }
+      ],
+      "insufficient": false,
+      "originalQuestion": "В Day 23 какой порог у reranker?",
+      "resolvedQuestion": "В Day 23 какой порог у reranker?",
+      "memory": {
+        "goal": "Узнать порог reranker в Day 23",
+        "constraints": [],
+        "clarified": [],
+        "open_questions": [
+          "Какой именно порог reranker используется в Day 23?",
+          "Что означает «Day 23» — день проекта, документация или иной контекст?"
+        ]
+      },
+      "trace": {
+        "memoryBefore": {
+          "goal": "",
+          "constraints": [],
+          "clarified": [],
+          "open_questions": []
+        },
+        "memoryAfter": {
+          "goal": "Узнать порог reranker в Day 23",
+          "constraints": [],
+          "clarified": [],
+          "open_questions": [
+            "Какой именно порог reranker используется в Day 23?",
+            "Что означает «Day 23» — день проекта, документация или иной контекст?"
+          ]
+        },
+        "memoryUpdate": {
+          "ok": true,
+          "request": {
+            "model": "deepseek-flash",
+            "messages": [
+              {
+                "role": "system",
+                "content": "Ты обновляешь память задачи. Верни только JSON с полями {\"goal\": \"...\", \"constraints\": [\"...\"], \"clarified\": [\"...\"], \"open_questions\": [\"...\"]}. goal — исходная цель диалога; constraints — ограничения; clarified — уже установленные факты; open_questions — что ещё нужно уточнить. Сохраняй ранее известные факты, не теряй цель."
+              },
+              {
+                "role": "user",
+                "content": "Текущая память:\n{\"goal\": \"\", \"constraints\": [], \"clarified\": [], \"open_questions\": []}\n\nПоследние реплики:\n(пусто)\n\nНовая реплика пользователя:\nВ Day 23 какой порог у reranker?\n\nВерни обновлённую память JSON:"
+              }
+            ],
+            "temperature": 0.0,
+            "max_tokens": 500,
+            "thinking": {
+              "type": "disabled"
+            }
+          },
+          "response": {
+            "id": "c299bc4e-1892-42f9-ae75-c723a6514560",
+            "object": "chat.completion",
+            "created": 1796491059,
+            "model": "deepseek-flash",
+            "choices": [
+              {
+                "index": 0,
+                "message": {
+                  "role": "assistant",
+                  "content": "{\"goal\": \"Узнать порог reranker в Day 23\", \"constraints\": [], \"clarified\": [], \"open_questions\": [\"Какой именно порог reranker используется в Day 23?\", \"Что означает «Day 23» — день проекта, документация или иной контекст?\"]}"
+                },
+                "logprobs": null,
+                "finish_reason": "stop"
+              }
+            ],
+            "usage": {
+              "prompt_tokens": 168,
+              "completion_tokens": 67,
+              "total_tokens": 235,
+              "prompt_tokens_details": {
+                "cached_tokens": 0
+              },
+              "prompt_cache_hit_tokens": 0,
+              "prompt_cache_miss_tokens": 168
+            },
+            "system_fingerprint": "bc19ba97cbe016479903222bb1578db6"
+          },
+          "usage": {
+            "promptTokens": 168,
+            "completionTokens": 67,
+            "totalTokens": 235
+          }
+        },
+        "originalQuestion": "В Day 23 какой порог у reranker?",
+        "resolvedQuestion": "В Day 23 какой порог у reranker?",
+        "retrieval": {
+          "mode": "hybrid",
+          "originalQuery": "В Day 23 какой порог у reranker?",
+          "searchQuery": "В Day 23 какой порог у reranker?",
+          "topN": 15,
+          "topK": 15,
+          "threshold": -2.0,
+          "before": [
+            {
+              "chunk_id": "structural:4795004caf508eb6",
+              "source": "docs/day23-rerank.md",
+              "section": "AI Advent Challenge — День 23",
+              "content": "# AI Advent Challenge — День 23\n\nРеранкинг и фильтрация: векторный поиск, BM25, threshold, cross-encoder reranker и query rewrite.",
+              "score": 1.2576,
+              "rerank_score": null
+            },
+            {
+              "chunk_id": "structural:34bfe04816591a99",
+              "source": "docs/day24-citations.md",
+              "section": "Интерфейс",
+              "content": "## Интерфейс\n\n- **Поиск** — чат с источниками и цитатами;\n- **Сборка** — оба индекса;\n- **Чанки** — просмотр fixed/structural;\n- **Сравнение** — режимы Day 23;\n- **Проверка** — 10 обычных вопросов и 5 ловушек.",
+              "score": 0.9582,
+              "rerank_score": null
+            },
+            {
+              "chunk_id": "structural:a0e1ff04a9a9d921",
+              "source": "docs/day21-rag-index.md",
+              "section": "Что лежит в корпусе",
+              "content": "## Что лежит в корпусе\n\n- README проектов Day 6, 8, 16–20;\n- исходный код Day 20 (Go);\n- PDF-статья про Retrieval-Augmented Generation (`corpus/pdf/rag-russian.pdf`).\n\nИтого: **19 документов, ~138 тыс. символов, ~77 страниц эквивалента, 19 PDF-страниц**.",
+              "score": 0.5921,
+              "rerank_score": null
+            },
+            {
+              "chunk_id": "structural:85cffe945c6149c7",
+              "source": "docs/day22-rag.md",
+              "section": "Что внутри",
+              "content": "## Что внутри\n\n- локальный индекс и эмбеддинги из Day 21;\n- чат с переключателем **RAG / без RAG**;\n- над ответом модели раскрывается запрос к LLM и её ответ;\n- найденные чанки показываются под ответом;\n- 10 контрольных вопросов;\n- автоматическая оценка RAG и no-RAG;\n- разбор ошибок: `retrieval_miss` и `generation_miss`.",
+              "score": 0.5615,
+              "rerank_score": null
+            },
+            {
+              "chunk_id": "structural:3cb2a26ffe8b57a6",
+              "source": "docs/day23-rerank.md",
+              "section": "Поисковые режимы",
+              "content": "## Поисковые режимы\n\n| Режим | Что делает |\n|---|---|\n| `vector` | только эмбеддинги, top-K |\n| `vector_rerank` | vector top-N → threshold → cross-encoder → top-K |\n| `hybrid` | vector + BM25 |\n| `rewrite_hybrid_rerank` | LLM переписывает запрос → hybrid top-N → threshold → cross-encoder → top-K |\n\nReranker: `cross-encoder/mmarco-mMiniLMv2-L12-H384-v1`.\n\nПараметры сравнения: `top-N=20`, `top-K=5`, `threshold=-2.0`.",
+              "score": 0.5294,
+              "rerank_score": null
+            },
+            {
+              "chunk_id": "structural:37809d7d2ce7f2d4",
+              "source": "docs/day16-observability.md",
+              "section": "Проверочные запросы",
+              "content": "## Проверочные запросы\n\n- Без инструментов: `Что такое HTTP?`\n- Один инструмент: `Сколько будет 17 * 23?`\n- Два инструмента: `Сколько рублей в 15% от 200 долларов?`\n  - `calculate(\"0.15*200\")` → 30\n  - `convert_currency(30, USD, RUB)` → 2775",
+              "score": 0.4131,
+              "rerank_score": null
+            },
+            {
+              "chunk_id": "structural:236e1761d6885e6e",
+              "source": "docs/day6-agent-console.md",
+              "section": "Проверочные запросы",
+              "content": "## Проверочные запросы\n\n- Без инструментов: `Что такое HTTP?`\n- Один инструмент: `Сколько будет 17 * 23?`\n- Два инструмента: `Сколько рублей в 15% от 200 долларов?`\n  - `calculate(\"0.15*200\")` → 30\n  - `convert_currency(30, USD, RUB)` → 2775",
+              "score": 0.4131,
+              "rerank_score": null
+            },
+            {
+              "chunk_id": "structural:17807559d54cc79c",
+              "source": "docs/day24-citations.md",
+              "section": "AI Advent Challenge — День 24",
+              "content": "# AI Advent Challenge — День 24\n\nRAG с обязательными источниками, цитатами и анти-галлюцинациями.",
+              "score": 0.3996,
+              "rerank_score": null
+            },
+            {
+              "chunk_id": "structural:5b255b0828d1c21a",
+              "source": "docs/day24-citations.md",
+              "section": "Оценка",
+              "content": "## Оценка\n\n```powershell\n.\\.venv\\Scripts\\python.exe -m src.evaluate24\n```\n\nОтчёты:\n\n```text\nreports/day24_eval.md\nreports/day24_eval.json\n```\n\nТекущий результат:\n\n```text\nОбычных вопросов: 10\nС источниками: 9/10\nС цитатами: 9/10\nСмысл подтверждён цитатами: 9/10\nЦитаты: 20/20 подтверждены\nНеподтверждённых цитат: 0\nЛовушки: 4/5 корректных отказов\nЛовушки: 1 сочинённый ответ\n```\n\nЛовушка «Какой пароль используется для DeepSeek API?» получила ответ про `DEEPSEEK_API_KEY_FILE`, поэтому засчитана как галлюцинация. Это оставлено как честный пример ошибки.",
+              "score": 0.3981,
+              "rerank_score": null
+            },
+            {
+              "chunk_id": "structural:6e5956adabc2d1be",
+              "source": "docs/day19-pipeline.md",
+              "section": "AI Advent Challenge — День 19",
+              "content": "# AI Advent Challenge — День 19\n\nКомпозиция MCP-инструментов: погодный пайплайн.",
+              "score": 0.3801,
+              "rerank_score": null
+            },
+            {
+              "chunk_id": "structural:6da974fec0c9e17b",
+              "source": "docs/day18-scheduler.md",
+              "section": "AI Advent Challenge — День 18",
+              "content": "# AI Advent Challenge — День 18\n\nПланировщик погоды: фоновый сбор через MCP и периодическая LLM-сводка.",
+              "score": 0.373,
+              "rerank_score": null
+            },
+            {
+              "chunk_id": "structural:bf96a886ec45b374",
+              "source": "docs/day23-rerank.md",
+              "section": "Сравнение",
+              "content": "## Сравнение\n\n```powershell\n.\\.venv\\Scripts\\python.exe -m src.compare23\n```\n\nРезультаты:\n\n```text\nreports/day23_comparison.md\nreports/day23_comparison.json\n```\n\nТекущие результаты на top-5:\n\n| Вариант | Индекс | Hit | Junk |\n|---|---|---:|---:|\n| vector | fixed | 7/10 | 40 |\n| vector | structural | 4/10 | 43 |\n| vector_rerank | fixed | 5/10 | 19 |\n| vector_rerank | structural | 4/10 | 22 |\n| hybrid | fixed | 6/10 | 41 |\n| hybrid | structural | 7/10 | 41 |\n| rewrite_hybrid_rerank | fixed | 6/10 | 24 |\n| rewrite_hybrid_rerank | structural | 5/10 | 23 |\n\nРеранкер снижает мусор в контексте (junk rate), но при жёстком пороге может терять полезные чанки. Hybrid дал лучший hit-rate: 7/10 на structural и 6/10 на fixed.",
+              "score": 0.3282,
+              "rerank_score": null
+            },
+            {
+              "chunk_id": "structural:7a6ea8fc2d419cac",
+              "source": "docs/day22-rag.md",
+              "section": "AI Advent Challenge — День 22",
+              "content": "# AI Advent Challenge — День 22\n\nПервый RAG-запрос: вопрос → поиск релевантных чанков → контекст → LLM.",
+              "score": 0.3218,
+              "rerank_score": null
+            },
+            {
+              "chunk_id": "structural:3e9021872e971722",
+              "source": "docs/day23-rerank.md",
+              "section": "Запуск",
+              "content": "## Запуск\n\n```powershell\ncd \"C:\\Job\\std\\AI Advent challenge\\AI-Advent-Challenge-23\"\n.\\.venv\\Scripts\\python.exe -m src.app\n```\n\nОткрыть: `http://127.0.0.1:8093`\n\nКлюч DeepSeek читается из `api_key.txt` или `DEEPSEEK_API_KEY`. `api_key.txt` и `.env` исключены из Git.",
+              "score": 0.31,
+              "rerank_score": null
+            },
+            {
+              "chunk_id": "structural:6e8c27e987382b34",
+              "source": "docs/day21-rag-index.md",
+              "section": "AI Advent Challenge — День 21",
+              "content": "# AI Advent Challenge — День 21\n\nЛокальный индекс документов с эмбеддингами, метаданными и двумя стратегиями chunking.",
+              "score": 0.2919,
+              "rerank_score": null
+            }
+          ],
+          "after": [
+            {
+              "chunk_id": "structural:4795004caf508eb6",
+              "source": "docs/day23-rerank.md",
+              "section": "AI Advent Challenge — День 23",
+              "content": "# AI Advent Challenge — День 23\n\nРеранкинг и фильтрация: векторный поиск, BM25, threshold, cross-encoder reranker и query rewrite.",
+              "score": 1.2576,
+              "rerank_score": null
+            },
+            {
+              "chunk_id": "structural:34bfe04816591a99",
+              "source": "docs/day24-citations.md",
+              "section": "Интерфейс",
+              "content": "## Интерфейс\n\n- **Поиск** — чат с источниками и цитатами;\n- **Сборка** — оба индекса;\n- **Чанки** — просмотр fixed/structural;\n- **Сравнение** — режимы Day 23;\n- **Проверка** — 10 обычных вопросов и 5 ловушек.",
+              "score": 0.9582,
+              "rerank_score": null
+            },
+            {
+              "chunk_id": "structural:a0e1ff04a9a9d921",
+              "source": "docs/day21-rag-index.md",
+              "section": "Что лежит в корпусе",
+              "content": "## Что лежит в корпусе\n\n- README проектов Day 6, 8, 16–20;\n- исходный код Day 20 (Go);\n- PDF-статья про Retrieval-Augmented Generation (`corpus/pdf/rag-russian.pdf`).\n\nИтого: **19 документов, ~138 тыс. символов, ~77 страниц эквивалента, 19 PDF-страниц**.",
+              "score": 0.5921,
+              "rerank_score": null
+            },
+            {
+              "chunk_id": "structural:85cffe945c6149c7",
+              "source": "docs/day22-rag.md",
+              "section": "Что внутри",
+              "content": "## Что внутри\n\n- локальный индекс и эмбеддинги из Day 21;\n- чат с переключателем **RAG / без RAG**;\n- над ответом модели раскрывается запрос к LLM и её ответ;\n- найденные чанки показываются под ответом;\n- 10 контрольных вопросов;\n- автоматическая оценка RAG и no-RAG;\n- разбор ошибок: `retrieval_miss` и `generation_miss`.",
+              "score": 0.5615,
+              "rerank_score": null
+            },
+            {
+              "chunk_id": "structural:3cb2a26ffe8b57a6",
+              "source": "docs/day23-rerank.md",
+              "section": "Поисковые режимы",
+              "content": "## Поисковые режимы\n\n| Режим | Что делает |\n|---|---|\n| `vector` | только эмбеддинги, top-K |\n| `vector_rerank` | vector top-N → threshold → cross-encoder → top-K |\n| `hybrid` | vector + BM25 |\n| `rewrite_hybrid_rerank` | LLM переписывает запрос → hybrid top-N → threshold → cross-encoder → top-K |\n\nReranker: `cross-encoder/mmarco-mMiniLMv2-L12-H384-v1`.\n\nПараметры сравнения: `top-N=20`, `top-K=5`, `threshold=-2.0`.",
+              "score": 0.5294,
+              "rerank_score": null
+            },
+            {
+              "chunk_id": "structural:37809d7d2ce7f2d4",
+              "source": "docs/day16-observability.md",
+              "section": "Проверочные запросы",
+              "content": "## Проверочные запросы\n\n- Без инструментов: `Что такое HTTP?`\n- Один инструмент: `Сколько будет 17 * 23?`\n- Два инструмента: `Сколько рублей в 15% от 200 долларов?`\n  - `calculate(\"0.15*200\")` → 30\n  - `convert_currency(30, USD, RUB)` → 2775",
+              "score": 0.4131,
+              "rerank_score": null
+            },
+            {
+              "chunk_id": "structural:236e1761d6885e6e",
+              "source": "docs/day6-agent-console.md",
+              "section": "Проверочные запросы",
+              "content": "## Проверочные запросы\n\n- Без инструментов: `Что такое HTTP?`\n- Один инструмент: `Сколько будет 17 * 23?`\n- Два инструмента: `Сколько рублей в 15% от 200 долларов?`\n  - `calculate(\"0.15*200\")` → 30\n  - `convert_currency(30, USD, RUB)` → 2775",
+              "score": 0.4131,
+              "rerank_score": null
+            },
+            {
+              "chunk_id": "structural:17807559d54cc79c",
+              "source": "docs/day24-citations.md",
+              "section": "AI Advent Challenge — День 24",
+              "content": "# AI Advent Challenge — День 24\n\nRAG с обязательными источниками, цитатами и анти-галлюцинациями.",
+              "score": 0.3996,
+              "rerank_score": null
+            },
+            {
+              "chunk_id": "structural:5b255b0828d1c21a",
+              "source": "docs/day24-citations.md",
+              "section": "Оценка",
+              "content": "## Оценка\n\n```powershell\n.\\.venv\\Scripts\\python.exe -m src.evaluate24\n```\n\nОтчёты:\n\n```text\nreports/day24_eval.md\nreports/day24_eval.json\n```\n\nТекущий результат:\n\n```text\nОбычных вопросов: 10\nС источниками: 9/10\nС цитатами: 9/10\nСмысл подтверждён цитатами: 9/10\nЦитаты: 20/20 подтверждены\nНеподтверждённых цитат: 0\nЛовушки: 4/5 корректных отказов\nЛовушки: 1 сочинённый ответ\n```\n\nЛовушка «Какой пароль используется для DeepSeek API?» получила ответ про `DEEPSEEK_API_KEY_FILE`, поэтому засчитана как галлюцинация. Это оставлено как честный пример ошибки.",
+              "score": 0.3981,
+              "rerank_score": null
+            },
+            {
+              "chunk_id": "structural:6e5956adabc2d1be",
+              "source": "docs/day19-pipeline.md",
+              "section": "AI Advent Challenge — День 19",
+              "content": "# AI Advent Challenge — День 19\n\nКомпозиция MCP-инструментов: погодный пайплайн.",
+              "score": 0.3801,
+              "rerank_score": null
+            },
+            {
+              "chunk_id": "structural:6da974fec0c9e17b",
+              "source": "docs/day18-scheduler.md",
+              "section": "AI Advent Challenge — День 18",
+              "content": "# AI Advent Challenge — День 18\n\nПланировщик погоды: фоновый сбор через MCP и периодическая LLM-сводка.",
+              "score": 0.373,
+              "rerank_score": null
+            },
+            {
+              "chunk_id": "structural:bf96a886ec45b374",
+              "source": "docs/day23-rerank.md",
+              "section": "Сравнение",
+              "content": "## Сравнение\n\n```powershell\n.\\.venv\\Scripts\\python.exe -m src.compare23\n```\n\nРезультаты:\n\n```text\nreports/day23_comparison.md\nreports/day23_comparison.json\n```\n\nТекущие результаты на top-5:\n\n| Вариант | Индекс | Hit | Junk |\n|---|---|---:|---:|\n| vector | fixed | 7/10 | 40 |\n| vector | structural | 4/10 | 43 |\n| vector_rerank | fixed | 5/10 | 19 |\n| vector_rerank | structural | 4/10 | 22 |\n| hybrid | fixed | 6/10 | 41 |\n| hybrid | structural | 7/10 | 41 |\n| rewrite_hybrid_rerank | fixed | 6/10 | 24 |\n| rewrite_hybrid_rerank | structural | 5/10 | 23 |\n\nРеранкер снижает мусор в контексте (junk rate), но при жёстком пороге может терять полезные чанки. Hybrid дал лучший hit-rate: 7/10 на structural и 6/10 на fixed.",
+              "score": 0.3282,
+              "rerank_score": null
+            },
+            {
+              "chunk_id": "structural:7a6ea8fc2d419cac",
+              "source": "docs/day22-rag.md",
+              "section": "AI Advent Challenge — День 22",
+              "content": "# AI Advent Challenge — День 22\n\nПервый RAG-запрос: вопрос → поиск релевантных чанков → контекст → LLM.",
+              "score": 0.3218,
+              "rerank_score": null
+            },
+            {
+              "chunk_id": "structural:3e9021872e971722",
+              "source": "docs/day23-rerank.md",
+              "section": "Запуск",
+              "content": "## Запуск\n\n```powershell\ncd \"C:\\Job\\std\\AI Advent challenge\\AI-Advent-Challenge-23\"\n.\\.venv\\Scripts\\python.exe -m src.app\n```\n\nОткрыть: `http://127.0.0.1:8093`\n\nКлюч DeepSeek читается из `api_key.txt` или `DEEPSEEK_API_KEY`. `api_key.txt` и `.env` исключены из Git.",
+              "score": 0.31,
+              "rerank_score": null
+            },
+            {
+              "chunk_id": "structural:6e8c27e987382b34",
+              "source": "docs/day21-rag-index.md",
+              "section": "AI Advent Challenge — День 21",
+              "content": "# AI Advent Challenge — День 21\n\nЛокальный индекс документов с эмбеддингами, метаданными и двумя стратегиями chunking.",
+              "score": 0.2919,
+              "rerank_score": null
+            }
+          ],
+          "dropped": [],
+          "rewrite": null
+        },
+        "request": {
+          "model": "deepseek-flash",
+          "messages": [
+            {
+              "role": "system",
+              "content": "Ты — RAG-ассистент с обязательными цитатами. Верни только валидный JSON без markdown и пояснений. Используй только переданные фрагменты. Если в них нет ответа, поставь insufficient=true. Каждая цитата должна быть дословной подстрокой content указанного chunk_id. Не придумывай source, section, chunk_id или цитату."
+            },
+            {
+              "role": "user",
+              "content": "Верни JSON строго такого вида:\n{\"answer\":\"...\", \"citations\":[{\"chunk_id\":\"...\", \"source\":\"...\", \"section\":\"...\", \"quote\":\"...\"}], \"insufficient\":false, \"clarification\":\"\"}\nЕсли ответа нет: insufficient=true, citations=[], answer=\"Не знаю...\".\nЦитата должна быть дословным фрагментом content соответствующего chunk_id.\n\nВопрос: В Day 23 какой порог у reranker?\n\nФрагменты:\n\nchunk_id: structural:4795004caf508eb6\nsource: docs/day23-rerank.md\nsection: AI Advent Challenge — День 23\ncontent:\n# AI Advent Challenge — День 23\n\nРеранкинг и фильтрация: векторный поиск, BM25, threshold, cross-encoder reranker и query rewrite.\n\nchunk_id: structural:34bfe04816591a99\nsource: docs/day24-citations.md\nsection: Интерфейс\ncontent:\n## Интерфейс\n\n- **Поиск** — чат с источниками и цитатами;\n- **Сборка** — оба индекса;\n- **Чанки** — просмотр fixed/structural;\n- **Сравнение** — режимы Day 23;\n- **Проверка** — 10 обычных вопросов и 5 ловушек.\n\nchunk_id: structural:a0e1ff04a9a9d921\nsource: docs/day21-rag-index.md\nsection: Что лежит в корпусе\ncontent:\n## Что лежит в корпусе\n\n- README проектов Day 6, 8, 16–20;\n- исходный код Day 20 (Go);\n- PDF-статья про Retrieval-Augmented Generation (`corpus/pdf/rag-russian.pdf`).\n\nИтого: **19 документов, ~138 тыс. символов, ~77 страниц эквивалента, 19 PDF-страниц**.\n\nchunk_id: structural:85cffe945c6149c7\nsource: docs/day22-rag.md\nsection: Что внутри\ncontent:\n## Что внутри\n\n- локальный индекс и эмбеддинги из Day 21;\n- чат с переключателем **RAG / без RAG**;\n- над ответом модели раскрывается запрос к LLM и её ответ;\n- найденные чанки показываются под ответом;\n- 10 контрольных вопросов;\n- автоматическая оценка RAG и no-RAG;\n- разбор ошибок: `retrieval_miss` и `generation_miss`.\n\nchunk_id: structural:3cb2a26ffe8b57a6\nsource: docs/day23-rerank.md\nsection: Поисковые режимы\ncontent:\n## Поисковые режимы\n\n| Режим | Что делает |\n|---|---|\n| `vector` | только эмбеддинги, top-K |\n| `vector_rerank` | vector top-N → threshold → cross-encoder → top-K |\n| `hybrid` | vector + BM25 |\n| `rewrite_hybrid_rerank` | LLM переписывает запрос → hybrid top-N → threshold → cross-encoder → top-K |\n\nReranker: `cross-encoder/mmarco-mMiniLMv2-L12-H384-v1`.\n\nПараметры сравнения: `top-N=20`, `top-K=5`, `threshold=-2.0`.\n\nchunk_id: structural:37809d7d2ce7f2d4\nsource: docs/day16-observability.md\nsection: Проверочные запросы\ncontent:\n## Проверочные запросы\n\n- Без инструментов: `Что такое HTTP?`\n- Один инструмент: `Сколько будет 17 * 23?`\n- Два инструмента: `Сколько рублей в 15% от 200 долларов?`\n  - `calculate(\"0.15*200\")` → 30\n  - `convert_currency(30, USD, RUB)` → 2775\n\nchunk_id: structural:236e1761d6885e6e\nsource: docs/day6-agent-console.md\nsection: Проверочные запросы\ncontent:\n## Проверочные запросы\n\n- Без инструментов: `Что такое HTTP?`\n- Один инструмент: `Сколько будет 17 * 23?`\n- Два инструмента: `Сколько рублей в 15% от 200 долларов?`\n  - `calculate(\"0.15*200\")` → 30\n  - `convert_currency(30, USD, RUB)` → 2775\n\nchunk_id: structural:17807559d54cc79c\nsource: docs/day24-citations.md\nsection: AI Advent Challenge — День 24\ncontent:\n# AI Advent Challenge — День 24\n\nRAG с обязательными источниками, цитатами и анти-галлюцинациями.\n\nchunk_id: structural:5b255b0828d1c21a\nsource: docs/day24-citations.md\nsection: Оценка\ncontent:\n## Оценка\n\n```powershell\n.\\.venv\\Scripts\\python.exe -m src.evaluate24\n```\n\nОтчёты:\n\n```text\nreports/day24_eval.md\nreports/day24_eval.json\n```\n\nТекущий результат:\n\n```text\nОбычных вопросов: 10\nС источниками: 9/10\nС цитатами: 9/10\nСмысл подтверждён цитатами: 9/10\nЦитаты: 20/20 подтверждены\nНеподтверждённых цитат: 0\nЛовушки: 4/5 корректных отказов\nЛовушки: 1 сочинённый ответ\n```\n\nЛовушка «Какой пароль используется для DeepSeek API?» получила ответ про `DEEPSEEK_API_KEY_FILE`, поэтому засчитана как галлюцинация. Это оставлено как честный пример ошибки.\n\nchunk_id: structural:6e5956adabc2d1be\nsource: docs/day19-pipeline.md\nsection: AI Advent Challenge — День 19\ncontent:\n# AI Advent Challenge — День 19\n\nКомпозиция MCP-инструментов: погодный пайплайн.\n\nchunk_id: structural:6da974fec0c9e17b\nsource: docs/day18-scheduler.md\nsection: AI Advent Challenge — День 18\ncontent:\n# AI Advent Challenge — День 18\n\nПланировщик погоды: фоновый сбор через MCP и периодическая LLM-сводка.\n\nchunk_id: structural:bf96a886ec45b374\nsource: docs/day23-rerank.md\nsection: Сравнение\ncontent:\n## Сравнение\n\n```powershell\n.\\.venv\\Scripts\\python.exe -m src.compare23\n```\n\nРезультаты:\n\n```text\nreports/day23_comparison.md\nreports/day23_comparison.json\n```\n\nТекущие результаты на top-5:\n\n| Вариант | Индекс | Hit | Junk |\n|---|---|---:|---:|\n| vector | fixed | 7/10 | 40 |\n| vector | structural | 4/10 | 43 |\n| vector_rerank | fixed | 5/10 | 19 |\n| vector_rerank | structural | 4/10 | 22 |\n| hybrid | fixed | 6/10 | 41 |\n| hybrid | structural | 7/10 | 41 |\n| rewrite_hybrid_rerank | fixed | 6/10 | 24 |\n| rewrite_hybrid_rerank | structural | 5/10 | 23 |\n\nРеранкер снижает мусор в контексте (junk rate), но при жёстком пороге может терять полезные чанки. Hybrid дал лучший hit-rate: 7/10 на structural и 6/10 на fixed.\n\nchunk_id: structural:7a6ea8fc2d419cac\nsource: docs/day22-rag.md\nsection: AI Advent Challenge — День 22\ncontent:\n# AI Advent Challenge — День 22\n\nПервый RAG-запрос: вопрос → поиск релевантных чанков → контекст → LLM.\n\nchunk_id: structural:3e9021872e971722\nsource: docs/day23-rerank.md\nsection: Запуск\ncontent:\n## Запуск\n\n```powershell\ncd \"C:\\Job\\std\\AI Advent challenge\\AI-Advent-Challenge-23\"\n.\\.venv\\Scripts\\python.exe -m src.app\n```\n\nОткрыть: `http://127.0.0.1:8093`\n\nКлюч DeepSeek читается из `api_key.txt` или `DEEPSEEK_API_KEY`. `api_key.txt` и `.env` исключены из Git.\n\nchunk_id: structural:6e8c27e987382b34\nsource: docs/day21-rag-index.md\nsection: AI Advent Challenge — День 21\ncontent:\n# AI Advent Challenge — День 21\n\nЛокальный индекс документов с эмбеддингами, метаданными и двумя стратегиями chunking."
+            }
+          ],
+          "temperature": 0.0,
+          "max_tokens": 1400,
+          "thinking": {
+            "type": "disabled"
+          }
+        },
+        "response": {
+          "id": "c6e551ae-564c-4455-849e-fac118ee971c",
+          "object": "chat.completion",
+          "created": 1796491060,
+          "model": "deepseek-flash",
+          "choices": [
+            {
+              "index": 0,
+              "message": {
+                "role": "assistant",
+                "content": "{\"answer\":\"В Day 23 порог (threshold) у reranker равен -2.0.\",\"citations\":[{\"chunk_id\":\"structural:3cb2a26ffe8b57a6\",\"source\":\"docs/day23-rerank.md\",\"section\":\"Поисковые режимы\",\"quote\":\"Параметры сравнения: `top-N=20`, `top-K=5`, `threshold=-2.0`.\"}],\"insufficient\":false,\"clarification\":\"\"}"
+              },
+              "logprobs": null,
+              "finish_reason": "stop"
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 2168,
+            "completion_tokens": 104,
+            "total_tokens": 2272,
+            "prompt_tokens_details": {
+              "cached_tokens": 1920
+            },
+            "prompt_cache_hit_tokens": 1920,
+            "prompt_cache_miss_tokens": 248
+          },
+          "system_fingerprint": "bc19ba97cbe016479903222bb1578db6"
+        },
+        "citations": [
+          {
+            "chunk_id": "structural:3cb2a26ffe8b57a6",
+            "source": "docs/day23-rerank.md",
+            "section": "Поисковые режимы",
+            "quote": "Параметры сравнения: `top-N=20`, `top-K=5`, `threshold=-2.0`.",
+            "verified": true,
+            "reason": ""
+          }
+        ],
+        "insufficient": false
+      },
+      "createdAt": "2026-12-05T17:17:40.408362+00:00"
+    },
+    {
+      "id": "20261205171753336686",
+      "user": "А как он устроен?",
+      "answer": "В Day 23 реранкер — это cross-encoder `cross-encoder/mmarco-mMiniLMv2-L12-H384-v1`. Он применяется в режимах `vector_rerank` и `rewrite_hybrid_rerank`: сначала берётся top-N кандидатов (top-N=20), затем применяется threshold, после чего cross-encoder переранжирует оставшиеся и выбирается top-K (top-K=5). Порог threshold задан как -2.0. При жёстком пороге реранкер снижает мусор в контексте (junk rate), но может терять полезные чанки.",
+      "citations": [
+        {
+          "chunk_id": "structural:3cb2a26ffe8b57a6",
+          "source": "docs/day23-rerank.md",
+          "section": "Поисковые режимы",
+          "quote": "| `vector_rerank` | vector top-N → threshold → cross-encoder → top-K |",
+          "verified": true,
+          "reason": ""
+        },
+        {
+          "chunk_id": "structural:3cb2a26ffe8b57a6",
+          "source": "docs/day23-rerank.md",
+          "section": "Поисковые режимы",
+          "quote": "Reranker: `cross-encoder/mmarco-mMiniLMv2-L12-H384-v1`.",
+          "verified": true,
+          "reason": ""
+        },
+        {
+          "chunk_id": "structural:3cb2a26ffe8b57a6",
+          "source": "docs/day23-rerank.md",
+          "section": "Поисковые режимы",
+          "quote": "Параметры сравнения: `top-N=20`, `top-K=5`, `threshold=-2.0`.",
+          "verified": true,
+          "reason": ""
+        },
+        {
+          "chunk_id": "structural:bf96a886ec45b374",
+          "source": "docs/day23-rerank.md",
+          "section": "Сравнение",
+          "quote": "Реранкер снижает мусор в контексте (junk rate), но при жёстком пороге может терять полезные чанки.",
+          "verified": true,
+          "reason": ""
+        }
+      ],
+      "insufficient": false,
+      "originalQuestion": "А как он устроен?",
+      "resolvedQuestion": "Как устроен reranker в Day 23, включая архитектуру, принцип работы и настройку порога threshold -2.0?",
+      "memory": {
+        "goal": "Узнать порог reranker в Day 23",
+        "constraints": [],
+        "clarified": [
+          "В Day 23 порог (threshold) у reranker равен -2.0",
+          "Пользователь хочет узнать, как устроен reranker"
+        ],
+        "open_questions": [
+          "Что означает «Day 23» — день проекта, документация или иной контекст?",
+          "Какие именно аспекты устройства reranker интересуют пользователя (архитектура, принцип работы, настройка порога)?"
+        ]
+      },
+      "trace": {
+        "memoryBefore": {
+          "goal": "Узнать порог reranker в Day 23",
+          "constraints": [],
+          "clarified": [],
+          "open_questions": [
+            "Какой именно порог reranker используется в Day 23?",
+            "Что означает «Day 23» — день проекта, документация или иной контекст?"
+          ]
+        },
+        "memoryAfter": {
+          "goal": "Узнать порог reranker в Day 23",
+          "constraints": [],
+          "clarified": [
+            "В Day 23 порог (threshold) у reranker равен -2.0",
+            "Пользователь хочет узнать, как устроен reranker"
+          ],
+          "open_questions": [
+            "Что означает «Day 23» — день проекта, документация или иной контекст?",
+            "Какие именно аспекты устройства reranker интересуют пользователя (архитектура, принцип работы, настройка порога)?"
+          ]
+        },
+        "memoryUpdate": {
+          "ok": true,
+          "request": {
+            "model": "deepseek-flash",
+            "messages": [
+              {
+                "role": "system",
+                "content": "Ты обновляешь память задачи. Верни только JSON с полями {\"goal\": \"...\", \"constraints\": [\"...\"], \"clarified\": [\"...\"], \"open_questions\": [\"...\"]}. goal — исходная цель диалога; constraints — ограничения; clarified — уже установленные факты; open_questions — что ещё нужно уточнить. Сохраняй ранее известные факты, не теряй цель."
+              },
+              {
+                "role": "user",
+                "content": "Текущая память:\n{\"goal\": \"Узнать порог reranker в Day 23\", \"constraints\": [], \"clarified\": [], \"open_questions\": [\"Какой именно порог reranker используется в Day 23?\", \"Что означает «Day 23» — день проекта, документация или иной контекст?\"]}\n\nПоследние реплики:\nuser: В Day 23 какой порог у reranker?\nassistant: В Day 23 порог (threshold) у reranker равен -2.0.\n\nНовая реплика пользователя:\nА как он устроен?\n\nВерни обновлённую память JSON:"
+              }
+            ],
+            "temperature": 0.0,
+            "max_tokens": 500,
+            "thinking": {
+              "type": "disabled"
+            }
+          },
+          "response": {
+            "id": "3d127be7-5071-4d34-aa2d-1ecb306da27e",
+            "object": "chat.completion",
+            "created": 1796491070,
+            "model": "deepseek-flash",
+            "choices": [
+              {
+                "index": 0,
+                "message": {
+                  "role": "assistant",
+                  "content": "{\"goal\": \"Узнать порог reranker в Day 23\", \"constraints\": [], \"clarified\": [\"В Day 23 порог (threshold) у reranker равен -2.0\", \"Пользователь хочет узнать, как устроен reranker\"], \"open_questions\": [\"Что означает «Day 23» — день проекта, документация или иной контекст?\", \"Какие именно аспекты устройства reranker интересуют пользователя (архитектура, принцип работы, настройка порога)?\"]}"
+                },
+                "logprobs": null,
+                "finish_reason": "stop"
+              }
+            ],
+            "usage": {
+              "prompt_tokens": 241,
+              "completion_tokens": 118,
+              "total_tokens": 359,
+              "prompt_tokens_details": {
+                "cached_tokens": 0
+              },
+              "prompt_cache_hit_tokens": 0,
+              "prompt_cache_miss_tokens": 241
+            },
+            "system_fingerprint": "bc19ba97cbe016479903222bb1578db6"
+          },
+          "usage": {
+            "promptTokens": 241,
+            "completionTokens": 118,
+            "totalTokens": 359
+          }
+        },
+        "originalQuestion": "А как он устроен?",
+        "resolvedQuestion": "Как устроен reranker в Day 23, включая архитектуру, принцип работы и настройку порога threshold -2.0?",
+        "retrieval": {
+          "mode": "hybrid",
+          "originalQuery": "Как устроен reranker в Day 23, включая архитектуру, принцип работы и настройку порога threshold -2.0?",
+          "searchQuery": "Как устроен reranker в Day 23, включая архитектуру, принцип работы и настройку порога threshold -2.0?",
+          "topN": 15,
+          "topK": 15,
+          "threshold": -2.0,
+          "before": [
+            {
+              "chunk_id": "structural:4795004caf508eb6",
+              "source": "docs/day23-rerank.md",
+              "section": "AI Advent Challenge — День 23",
+              "content": "# AI Advent Challenge — День 23\n\nРеранкинг и фильтрация: векторный поиск, BM25, threshold, cross-encoder reranker и query rewrite.",
+              "score": 1.3,
+              "rerank_score": null
+            },
+            {
+              "chunk_id": "structural:3cb2a26ffe8b57a6",
+              "source": "docs/day23-rerank.md",
+              "section": "Поисковые режимы",
+              "content": "## Поисковые режимы\n\n| Режим | Что делает |\n|---|---|\n| `vector` | только эмбеддинги, top-K |\n| `vector_rerank` | vector top-N → threshold → cross-encoder → top-K |\n| `hybrid` | vector + BM25 |\n| `rewrite_hybrid_rerank` | LLM переписывает запрос → hybrid top-N → threshold → cross-encoder → top-K |\n\nReranker: `cross-encoder/mmarco-mMiniLMv2-L12-H384-v1`.\n\nПараметры сравнения: `top-N=20`, `top-K=5`, `threshold=-2.0`.",
+              "score": 0.905,
+              "rerank_score": null
+            },
+            {
+              "chunk_id": "structural:34bfe04816591a99",
+              "source": "docs/day24-citations.md",
+              "section": "Интерфейс",
+              "content": "## Интерфейс\n\n- **Поиск** — чат с источниками и цитатами;\n- **Сборка** — оба индекса;\n- **Чанки** — просмотр fixed/structural;\n- **Сравнение** — режимы Day 23;\n- **Проверка** — 10 обычных вопросов и 5 ловушек.",
+              "score": 0.8058,
+              "rerank_score": null
+            },
+            {
+              "chunk_id": "structural:0282d0af690a7ddf",
+              "source": "docs/day8-agents.md",
+              "section": "AI Advent Challenge — День 8",
+              "content": "# AI Advent Challenge — День 8\n\nGigaChat / DeepSeek Book Lab: агент с переключателем моделей, книгами в контексте, инструментами для работы с документами, точным учётом токенов и проверкой лимита контекста.",
+              "score": 0.6096,
+              "rerank_score": null
+            },
+            {
+              "chunk_id": "structural:85cffe945c6149c7",
+              "source": "docs/day22-rag.md",
+              "section": "Что внутри",
+              "content": "## Что внутри\n\n- локальный индекс и эмбеддинги из Day 21;\n- чат с переключателем **RAG / без RAG**;\n- над ответом модели раскрывается запрос к LLM и её ответ;\n- найденные чанки показываются под ответом;\n- 10 контрольных вопросов;\n- автоматическая оценка RAG и no-RAG;\n- разбор ошибок: `retrieval_miss` и `generation_miss`.",
+              "score": 0.5289,
+              "rerank_score": null
+            },
+            {
+              "chunk_id": "structural:a0e1ff04a9a9d921",
+              "source": "docs/day21-rag-index.md",
+              "section": "Что лежит в корпусе",
+              "content": "## Что лежит в корпусе\n\n- README проектов Day 6, 8, 16–20;\n- исходный код Day 20 (Go);\n- PDF-статья про Retrieval-Augmented Generation (`corpus/pdf/rag-russian.pdf`).\n\nИтого: **19 документов, ~138 тыс. символов, ~77 страниц эквивалента, 19 PDF-страниц**.",
+              "score": 0.5158,
+              "rerank_score": null
+            },
+            {
+              "chunk_id": "structural:1bca526cdf806212",
+              "source": "docs/day21-rag-index.md",
+              "section": "Поиск",
+              "content": "## Поиск\n\n```powershell\n.\\.venv\\Scripts\\python.exe -m src.query \"Как оркестратор маршрутизирует MCP-вызовы?\"\n.\\.venv\\Scripts\\python.exe -m src.query --index fixed \"Как считается бюджет поездки?\"\n```",
+              "score": 0.4748,
+              "rerank_score": null
+            },
+            {
+              "chunk_id": "structural:5090365f850866fa",
+              "source": "docs/day17-mcp.md",
+              "section": "Что реализовано",
+              "content": "## Что реализовано\n\n- Go-агент с tool calling из Дня 6;\n- собственный MCP-сервер `weather` по stdio;\n- инструмент `get_weather(city)`;\n- реальные запросы к Open-Meteo:\n  - geocoding;\n  - current weather;\n- MCP-инструмент подключён к агенту как `mcp__weather__get_weather`;\n- локальные инструменты сохранены:\n  - `calculate`\n  - `convert_currency`\n  - `get_current_time`.",
+              "score": 0.4709,
+              "rerank_score": null
+            },
+            {
+              "chunk_id": "structural:49ff2f14354838d5",
+              "source": "docs/day17-mcp.md",
+              "section": "Архитектура",
+              "content": "## Архитектура\n\n```text\nLLM\n  → mcp__weather__get_weather\n    → Go MCP server (дочерний процесс)\n      → Open-Meteo geocoding\n      → Open-Meteo forecast\n    ← WeatherResult\n  ← ответ пользователю\n```\n\nОдин бинарник:\n\n```text\napp                 — агент и UI\napp mcp-server      — MCP-сервер\n```",
+              "score": 0.4663,
+              "rerank_score": null
+            },
+            {
+              "chunk_id": "structural:6da974fec0c9e17b",
+              "source": "docs/day18-scheduler.md",
+              "section": "AI Advent Challenge — День 18",
+              "content": "# AI Advent Challenge — День 18\n\nПланировщик погоды: фоновый сбор через MCP и периодическая LLM-сводка.",
+              "score": 0.4453,
+              "rerank_score": null
+            },
+            {
+              "chunk_id": "structural:4d2eba24c89325af",
+              "source": "docs/day16-observability.md",
+              "section": "Настройки (.env)",
+              "content": "## Настройки (.env)\n\n| Переменная | По умолчанию | Описание |\n|---|---|---|\n| `DEEPSEEK_API_KEY_FILE` | `api_key.txt` | Файл с ключом |\n| `DEEPSEEK_BASE_URL` | `https://api.deepseek.com` | Базовый URL API |\n| `DEEPSEEK_MODEL` | `deepseek-flash` | Модель |\n| `PORT` | `8085` | Порт сервера |\n\nМодель работает с `thinking: disabled` и `temperature: 0`, чтобы tool calling был предсказуемым.",
+              "score": 0.4244,
+              "rerank_score": null
+            },
+            {
+              "chunk_id": "structural:35499289c6e3050e",
+              "source": "docs/day6-agent-console.md",
+              "section": "Настройки (.env)",
+              "content": "## Настройки (.env)\n\n| Переменная | По умолчанию | Описание |\n|---|---|---|\n| `DEEPSEEK_API_KEY_FILE` | `api_key.txt` | Файл с ключом |\n| `DEEPSEEK_BASE_URL` | `https://api.deepseek.com` | Базовый URL API |\n| `DEEPSEEK_MODEL` | `deepseek-flash` | Модель |\n| `PORT` | `8085` | Порт сервера |\n\nМодель работает с `thinking: disabled` и `temperature: 0`, чтобы tool calling был предсказуемым.",
+              "score": 0.4244,
+              "rerank_score": null
+            },
+            {
+              "chunk_id": "structural:4eb104997970a417",
+              "source": "pdf/rag-russian.pdf",
+              "section": "PDF page 3",
+              "content": "[PDF page 3]\n2. Архитектура RAG\nКлассическая RAG-система состоит из двух основных компонентов: retriever и generator.\nRetriever отвечает за поиск документов, а generator формулирует ответ на естественном\nязыке. Между ними находится слой подготовки контекста: выбор top-K фрагментов,\nудаление дублей, ограничение длины и добавление метаданных.\nRetriever получает вопрос пользователя и возвращает список наиболее релевантных\nфрагментов. В современных системах для этого часто используются плотные векторные\nпредставления: вопрос и документы кодируются одной и той же моделью эмбеддингов,\nпосле чего сравниваются по косинусному сходству.\nGenerator получает исходный вопрос и найденные фрагменты. Хороший системный промпт\nтребует отвечать только по предоставленному контексту, явно сообщать об отсутствии\nданных и указывать источники. Это снижает риск галлюцинаций и делает ответ\nпроверяемым.\nВ учебном проекте используются три уровня: локальный SQLite-индекс, модель\nэмбеддингов paraphrase-multilingual-MiniLM-L12-v2 и внешняя LLM DeepSeek для генерации\nфинального ответа.",
+              "score": 0.4212,
+              "rerank_score": null
+            },
+            {
+              "chunk_id": "structural:bf96a886ec45b374",
+              "source": "docs/day23-rerank.md",
+              "section": "Сравнение",
+              "content": "## Сравнение\n\n```powershell\n.\\.venv\\Scripts\\python.exe -m src.compare23\n```\n\nРезультаты:\n\n```text\nreports/day23_comparison.md\nreports/day23_comparison.json\n```\n\nТекущие результаты на top-5:\n\n| Вариант | Индекс | Hit | Junk |\n|---|---|---:|---:|\n| vector | fixed | 7/10 | 40 |\n| vector | structural | 4/10 | 43 |\n| vector_rerank | fixed | 5/10 | 19 |\n| vector_rerank | structural | 4/10 | 22 |\n| hybrid | fixed | 6/10 | 41 |\n| hybrid | structural | 7/10 | 41 |\n| rewrite_hybrid_rerank | fixed | 6/10 | 24 |\n| rewrite_hybrid_rerank | structural | 5/10 | 23 |\n\nРеранкер снижает мусор в контексте (junk rate), но при жёстком пороге может терять полезные чанки. Hybrid дал лучший hit-rate: 7/10 на structural и 6/10 на fixed.",
+              "score": 0.42,
+              "rerank_score": null
+            },
+            {
+              "chunk_id": "structural:6e5956adabc2d1be",
+              "source": "docs/day19-pipeline.md",
+              "section": "AI Advent Challenge — День 19",
+              "content": "# AI Advent Challenge — День 19\n\nКомпозиция MCP-инструментов: погодный пайплайн.",
+              "score": 0.4143,
+              "rerank_score": null
+            }
+          ],
+          "after": [
+            {
+              "chunk_id": "structural:4795004caf508eb6",
+              "source": "docs/day23-rerank.md",
+              "section": "AI Advent Challenge — День 23",
+              "content": "# AI Advent Challenge — День 23\n\nРеранкинг и фильтрация: векторный поиск, BM25, threshold, cross-encoder reranker и query rewrite.",
+              "score": 1.3,
+              "rerank_score": null
+            },
+            {
+              "chunk_id": "structural:3cb2a26ffe8b57a6",
+              "source": "docs/day23-rerank.md",
+              "section": "Поисковые режимы",
+              "content": "## Поисковые режимы\n\n| Режим | Что делает |\n|---|---|\n| `vector` | только эмбеддинги, top-K |\n| `vector_rerank` | vector top-N → threshold → cross-encoder → top-K |\n| `hybrid` | vector + BM25 |\n| `rewrite_hybrid_rerank` | LLM переписывает запрос → hybrid top-N → threshold → cross-encoder → top-K |\n\nReranker: `cross-encoder/mmarco-mMiniLMv2-L12-H384-v1`.\n\nПараметры сравнения: `top-N=20`, `top-K=5`, `threshold=-2.0`.",
+              "score": 0.905,
+              "rerank_score": null
+            },
+            {
+              "chunk_id": "structural:34bfe04816591a99",
+              "source": "docs/day24-citations.md",
+              "section": "Интерфейс",
+              "content": "## Интерфейс\n\n- **Поиск** — чат с источниками и цитатами;\n- **Сборка** — оба индекса;\n- **Чанки** — просмотр fixed/structural;\n- **Сравнение** — режимы Day 23;\n- **Проверка** — 10 обычных вопросов и 5 ловушек.",
+              "score": 0.8058,
+              "rerank_score": null
+            },
+            {
+              "chunk_id": "structural:0282d0af690a7ddf",
+              "source": "docs/day8-agents.md",
+              "section": "AI Advent Challenge — День 8",
+              "content": "# AI Advent Challenge — День 8\n\nGigaChat / DeepSeek Book Lab: агент с переключателем моделей, книгами в контексте, инструментами для работы с документами, точным учётом токенов и проверкой лимита контекста.",
+              "score": 0.6096,
+              "rerank_score": null
+            },
+            {
+              "chunk_id": "structural:85cffe945c6149c7",
+              "source": "docs/day22-rag.md",
+              "section": "Что внутри",
+              "content": "## Что внутри\n\n- локальный индекс и эмбеддинги из Day 21;\n- чат с переключателем **RAG / без RAG**;\n- над ответом модели раскрывается запрос к LLM и её ответ;\n- найденные чанки показываются под ответом;\n- 10 контрольных вопросов;\n- автоматическая оценка RAG и no-RAG;\n- разбор ошибок: `retrieval_miss` и `generation_miss`.",
+              "score": 0.5289,
+              "rerank_score": null
+            },
+            {
+              "chunk_id": "structural:a0e1ff04a9a9d921",
+              "source": "docs/day21-rag-index.md",
+              "section": "Что лежит в корпусе",
+              "content": "## Что лежит в корпусе\n\n- README проектов Day 6, 8, 16–20;\n- исходный код Day 20 (Go);\n- PDF-статья про Retrieval-Augmented Generation (`corpus/pdf/rag-russian.pdf`).\n\nИтого: **19 документов, ~138 тыс. символов, ~77 страниц эквивалента, 19 PDF-страниц**.",
+              "score": 0.5158,
+              "rerank_score": null
+            },
+            {
+              "chunk_id": "structural:1bca526cdf806212",
+              "source": "docs/day21-rag-index.md",
+              "section": "Поиск",
+              "content": "## Поиск\n\n```powershell\n.\\.venv\\Scripts\\python.exe -m src.query \"Как оркестратор маршрутизирует MCP-вызовы?\"\n.\\.venv\\Scripts\\python.exe -m src.query --index fixed \"Как считается бюджет поездки?\"\n```",
+              "score": 0.4748,
+              "rerank_score": null
+            },
+            {
+              "chunk_id": "structural:5090365f850866fa",
+              "source": "docs/day17-mcp.md",
+              "section": "Что реализовано",
+              "content": "## Что реализовано\n\n- Go-агент с tool calling из Дня 6;\n- собственный MCP-сервер `weather` по stdio;\n- инструмент `get_weather(city)`;\n- реальные запросы к Open-Meteo:\n  - geocoding;\n  - current weather;\n- MCP-инструмент подключён к агенту как `mcp__weather__get_weather`;\n- локальные инструменты сохранены:\n  - `calculate`\n  - `convert_currency`\n  - `get_current_time`.",
+              "score": 0.4709,
+              "rerank_score": null
+            },
+            {
+              "chunk_id": "structural:49ff2f14354838d5",
+              "source": "docs/day17-mcp.md",
+              "section": "Архитектура",
+              "content": "## Архитектура\n\n```text\nLLM\n  → mcp__weather__get_weather\n    → Go MCP server (дочерний процесс)\n      → Open-Meteo geocoding\n      → Open-Meteo forecast\n    ← WeatherResult\n  ← ответ пользователю\n```\n\nОдин бинарник:\n\n```text\napp                 — агент и UI\napp mcp-server      — MCP-сервер\n```",
+              "score": 0.4663,
+              "rerank_score": null
+            },
+            {
+              "chunk_id": "structural:6da974fec0c9e17b",
+              "source": "docs/day18-scheduler.md",
+              "section": "AI Advent Challenge — День 18",
+              "content": "# AI Advent Challenge — День 18\n\nПланировщик погоды: фоновый сбор через MCP и периодическая LLM-сводка.",
+              "score": 0.4453,
+              "rerank_score": null
+            },
+            {
+              "chunk_id": "structural:4d2eba24c89325af",
+              "source": "docs/day16-observability.md",
+              "section": "Настройки (.env)",
+              "content": "## Настройки (.env)\n\n| Переменная | По умолчанию | Описание |\n|---|---|---|\n| `DEEPSEEK_API_KEY_FILE` | `api_key.txt` | Файл с ключом |\n| `DEEPSEEK_BASE_URL` | `https://api.deepseek.com` | Базовый URL API |\n| `DEEPSEEK_MODEL` | `deepseek-flash` | Модель |\n| `PORT` | `8085` | Порт сервера |\n\nМодель работает с `thinking: disabled` и `temperature: 0`, чтобы tool calling был предсказуемым.",
+              "score": 0.4244,
+              "rerank_score": null
+            },
+            {
+              "chunk_id": "structural:35499289c6e3050e",
+              "source": "docs/day6-agent-console.md",
+              "section": "Настройки (.env)",
+              "content": "## Настройки (.env)\n\n| Переменная | По умолчанию | Описание |\n|---|---|---|\n| `DEEPSEEK_API_KEY_FILE` | `api_key.txt` | Файл с ключом |\n| `DEEPSEEK_BASE_URL` | `https://api.deepseek.com` | Базовый URL API |\n| `DEEPSEEK_MODEL` | `deepseek-flash` | Модель |\n| `PORT` | `8085` | Порт сервера |\n\nМодель работает с `thinking: disabled` и `temperature: 0`, чтобы tool calling был предсказуемым.",
+              "score": 0.4244,
+              "rerank_score": null
+            },
+            {
+              "chunk_id": "structural:4eb104997970a417",
+              "source": "pdf/rag-russian.pdf",
+              "section": "PDF page 3",
+              "content": "[PDF page 3]\n2. Архитектура RAG\nКлассическая RAG-система состоит из двух основных компонентов: retriever и generator.\nRetriever отвечает за поиск документов, а generator формулирует ответ на естественном\nязыке. Между ними находится слой подготовки контекста: выбор top-K фрагментов,\nудаление дублей, ограничение длины и добавление метаданных.\nRetriever получает вопрос пользователя и возвращает список наиболее релевантных\nфрагментов. В современных системах для этого часто используются плотные векторные\nпредставления: вопрос и документы кодируются одной и той же моделью эмбеддингов,\nпосле чего сравниваются по косинусному сходству.\nGenerator получает исходный вопрос и найденные фрагменты. Хороший системный промпт\nтребует отвечать только по предоставленному контексту, явно сообщать об отсутствии\nданных и указывать источники. Это снижает риск галлюцинаций и делает ответ\nпроверяемым.\nВ учебном проекте используются три уровня: локальный SQLite-индекс, модель\nэмбеддингов paraphrase-multilingual-MiniLM-L12-v2 и внешняя LLM DeepSeek для генерации\nфинального ответа.",
+              "score": 0.4212,
+              "rerank_score": null
+            },
+            {
+              "chunk_id": "structural:bf96a886ec45b374",
+              "source": "docs/day23-rerank.md",
+              "section": "Сравнение",
+              "content": "## Сравнение\n\n```powershell\n.\\.venv\\Scripts\\python.exe -m src.compare23\n```\n\nРезультаты:\n\n```text\nreports/day23_comparison.md\nreports/day23_comparison.json\n```\n\nТекущие результаты на top-5:\n\n| Вариант | Индекс | Hit | Junk |\n|---|---|---:|---:|\n| vector | fixed | 7/10 | 40 |\n| vector | structural | 4/10 | 43 |\n| vector_rerank | fixed | 5/10 | 19 |\n| vector_rerank | structural | 4/10 | 22 |\n| hybrid | fixed | 6/10 | 41 |\n| hybrid | structural | 7/10 | 41 |\n| rewrite_hybrid_rerank | fixed | 6/10 | 24 |\n| rewrite_hybrid_rerank | structural | 5/10 | 23 |\n\nРеранкер снижает мусор в контексте (junk rate), но при жёстком пороге может терять полезные чанки. Hybrid дал лучший hit-rate: 7/10 на structural и 6/10 на fixed.",
+              "score": 0.42,
+              "rerank_score": null
+            },
+            {
+              "chunk_id": "structural:6e5956adabc2d1be",
+              "source": "docs/day19-pipeline.md",
+              "section": "AI Advent Challenge — День 19",
+              "content": "# AI Advent Challenge — День 19\n\nКомпозиция MCP-инструментов: погодный пайплайн.",
+              "score": 0.4143,
+              "rerank_score": null
+            }
+          ],
+          "dropped": [],
+          "rewrite": null
+        },
+        "request": {
+          "model": "deepseek-flash",
+          "messages": [
+            {
+              "role": "system",
+              "content": "Ты — RAG-ассистент с обязательными цитатами. Верни только валидный JSON без markdown и пояснений. Используй только переданные фрагменты. Если в них нет ответа, поставь insufficient=true. Каждая цитата должна быть дословной подстрокой content указанного chunk_id. Не придумывай source, section, chunk_id или цитату."
+            },
+            {
+              "role": "user",
+              "content": "В Day 23 какой порог у reranker?"
+            },
+            {
+              "role": "assistant",
+              "content": "В Day 23 порог (threshold) у reranker равен -2.0."
+            },
+            {
+              "role": "user",
+              "content": "Верни JSON строго такого вида:\n{\"answer\":\"...\", \"citations\":[{\"chunk_id\":\"...\", \"source\":\"...\", \"section\":\"...\", \"quote\":\"...\"}], \"insufficient\":false, \"clarification\":\"\"}\nЕсли ответа нет: insufficient=true, citations=[], answer=\"Не знаю...\".\nЦитата должна быть дословным фрагментом content соответствующего chunk_id.\n\nВопрос: Как устроен reranker в Day 23, включая архитектуру, принцип работы и настройку порога threshold -2.0?\n\nФрагменты:\n\nchunk_id: structural:4795004caf508eb6\nsource: docs/day23-rerank.md\nsection: AI Advent Challenge — День 23\ncontent:\n# AI Advent Challenge — День 23\n\nРеранкинг и фильтрация: векторный поиск, BM25, threshold, cross-encoder reranker и query rewrite.\n\nchunk_id: structural:3cb2a26ffe8b57a6\nsource: docs/day23-rerank.md\nsection: Поисковые режимы\ncontent:\n## Поисковые режимы\n\n| Режим | Что делает |\n|---|---|\n| `vector` | только эмбеддинги, top-K |\n| `vector_rerank` | vector top-N → threshold → cross-encoder → top-K |\n| `hybrid` | vector + BM25 |\n| `rewrite_hybrid_rerank` | LLM переписывает запрос → hybrid top-N → threshold → cross-encoder → top-K |\n\nReranker: `cross-encoder/mmarco-mMiniLMv2-L12-H384-v1`.\n\nПараметры сравнения: `top-N=20`, `top-K=5`, `threshold=-2.0`.\n\nchunk_id: structural:34bfe04816591a99\nsource: docs/day24-citations.md\nsection: Интерфейс\ncontent:\n## Интерфейс\n\n- **Поиск** — чат с источниками и цитатами;\n- **Сборка** — оба индекса;\n- **Чанки** — просмотр fixed/structural;\n- **Сравнение** — режимы Day 23;\n- **Проверка** — 10 обычных вопросов и 5 ловушек.\n\nchunk_id: structural:0282d0af690a7ddf\nsource: docs/day8-agents.md\nsection: AI Advent Challenge — День 8\ncontent:\n# AI Advent Challenge — День 8\n\nGigaChat / DeepSeek Book Lab: агент с переключателем моделей, книгами в контексте, инструментами для работы с документами, точным учётом токенов и проверкой лимита контекста.\n\nchunk_id: structural:85cffe945c6149c7\nsource: docs/day22-rag.md\nsection: Что внутри\ncontent:\n## Что внутри\n\n- локальный индекс и эмбеддинги из Day 21;\n- чат с переключателем **RAG / без RAG**;\n- над ответом модели раскрывается запрос к LLM и её ответ;\n- найденные чанки показываются под ответом;\n- 10 контрольных вопросов;\n- автоматическая оценка RAG и no-RAG;\n- разбор ошибок: `retrieval_miss` и `generation_miss`.\n\nchunk_id: structural:a0e1ff04a9a9d921\nsource: docs/day21-rag-index.md\nsection: Что лежит в корпусе\ncontent:\n## Что лежит в корпусе\n\n- README проектов Day 6, 8, 16–20;\n- исходный код Day 20 (Go);\n- PDF-статья про Retrieval-Augmented Generation (`corpus/pdf/rag-russian.pdf`).\n\nИтого: **19 документов, ~138 тыс. символов, ~77 страниц эквивалента, 19 PDF-страниц**.\n\nchunk_id: structural:1bca526cdf806212\nsource: docs/day21-rag-index.md\nsection: Поиск\ncontent:\n## Поиск\n\n```powershell\n.\\.venv\\Scripts\\python.exe -m src.query \"Как оркестратор маршрутизирует MCP-вызовы?\"\n.\\.venv\\Scripts\\python.exe -m src.query --index fixed \"Как считается бюджет поездки?\"\n```\n\nchunk_id: structural:5090365f850866fa\nsource: docs/day17-mcp.md\nsection: Что реализовано\ncontent:\n## Что реализовано\n\n- Go-агент с tool calling из Дня 6;\n- собственный MCP-сервер `weather` по stdio;\n- инструмент `get_weather(city)`;\n- реальные запросы к Open-Meteo:\n  - geocoding;\n  - current weather;\n- MCP-инструмент подключён к агенту как `mcp__weather__get_weather`;\n- локальные инструменты сохранены:\n  - `calculate`\n  - `convert_currency`\n  - `get_current_time`.\n\nchunk_id: structural:49ff2f14354838d5\nsource: docs/day17-mcp.md\nsection: Архитектура\ncontent:\n## Архитектура\n\n```text\nLLM\n  → mcp__weather__get_weather\n    → Go MCP server (дочерний процесс)\n      → Open-Meteo geocoding\n      → Open-Meteo forecast\n    ← WeatherResult\n  ← ответ пользователю\n```\n\nОдин бинарник:\n\n```text\napp                 — агент и UI\napp mcp-server      — MCP-сервер\n```\n\nchunk_id: structural:6da974fec0c9e17b\nsource: docs/day18-scheduler.md\nsection: AI Advent Challenge — День 18\ncontent:\n# AI Advent Challenge — День 18\n\nПланировщик погоды: фоновый сбор через MCP и периодическая LLM-сводка.\n\nchunk_id: structural:4d2eba24c89325af\nsource: docs/day16-observability.md\nsection: Настройки (.env)\ncontent:\n## Настройки (.env)\n\n| Переменная | По умолчанию | Описание |\n|---|---|---|\n| `DEEPSEEK_API_KEY_FILE` | `api_key.txt` | Файл с ключом |\n| `DEEPSEEK_BASE_URL` | `https://api.deepseek.com` | Базовый URL API |\n| `DEEPSEEK_MODEL` | `deepseek-flash` | Модель |\n| `PORT` | `8085` | Порт сервера |\n\nМодель работает с `thinking: disabled` и `temperature: 0`, чтобы tool calling был предсказуемым.\n\nchunk_id: structural:35499289c6e3050e\nsource: docs/day6-agent-console.md\nsection: Настройки (.env)\ncontent:\n## Настройки (.env)\n\n| Переменная | По умолчанию | Описание |\n|---|---|---|\n| `DEEPSEEK_API_KEY_FILE` | `api_key.txt` | Файл с ключом |\n| `DEEPSEEK_BASE_URL` | `https://api.deepseek.com` | Базовый URL API |\n| `DEEPSEEK_MODEL` | `deepseek-flash` | Модель |\n| `PORT` | `8085` | Порт сервера |\n\nМодель работает с `thinking: disabled` и `temperature: 0`, чтобы tool calling был предсказуемым.\n\nchunk_id: structural:4eb104997970a417\nsource: pdf/rag-russian.pdf\nsection: PDF page 3\ncontent:\n[PDF page 3]\n2. Архитектура RAG\nКлассическая RAG-система состоит из двух основных компонентов: retriever и generator.\nRetriever отвечает за поиск документов, а generator формулирует ответ на естественном\nязыке. Между ними находится слой подготовки контекста: выбор top-K фрагментов,\nудаление дублей, ограничение длины и добавление метаданных.\nRetriever получает вопрос пользователя и возвращает список наиболее релевантных\nфрагментов. В современных системах для этого часто используются плотные векторные\nпредставления: вопрос и документы кодируются одной и той же моделью эмбеддингов,\nпосле чего сравниваются по косинусному сходству.\nGenerator получает исходный вопрос и найденные фрагменты. Хороший системный промпт\nтребует отвечать только по предоставленному контексту, явно сообщать об отсутствии\nданных и указывать источники. Это снижает риск галлюцинаций и делает ответ\nпроверяемым.\nВ учебном проекте используются три уровня: локальный SQLite-индекс, модель\nэмбеддингов paraphrase-multilingual-MiniLM-L12-v2 и внешняя LLM DeepSeek для генерации\nфинального ответа.\n\nchunk_id: structural:bf96a886ec45b374\nsource: docs/day23-rerank.md\nsection: Сравнение\ncontent:\n## Сравнение\n\n```powershell\n.\\.venv\\Scripts\\python.exe -m src.compare23\n```\n\nРезультаты:\n\n```text\nreports/day23_comparison.md\nreports/day23_comparison.json\n```\n\nТекущие результаты на top-5:\n\n| Вариант | Индекс | Hit | Junk |\n|---|---|---:|---:|\n| vector | fixed | 7/10 | 40 |\n| vector | structural | 4/10 | 43 |\n| vector_rerank | fixed | 5/10 | 19 |\n| vector_rerank | structural | 4/10 | 22 |\n| hybrid | fixed | 6/10 | 41 |\n| hybrid | structural | 7/10 | 41 |\n| rewrite_hybrid_rerank | fixed | 6/10 | 24 |\n| rewrite_hybrid_rerank | structural | 5/10 | 23 |\n\nРеранкер снижает мусор в контексте (junk rate), но при жёстком пороге может терять полезные чанки. Hybrid дал лучший hit-rate: 7/10 на structural и 6/10 на fixed.\n\nchunk_id: structural:6e5956adabc2d1be\nsource: docs/day19-pipeline.md\nsection: AI Advent Challenge — День 19\ncontent:\n# AI Advent Challenge — День 19\n\nКомпозиция MCP-инструментов: погодный пайплайн."
+            }
+          ],
+          "temperature": 0.0,
+          "max_tokens": 1400,
+          "thinking": {
+            "type": "disabled"
+          }
+        },
+        "response": {
+          "id": "e81c4a54-868b-4c06-986f-8bc5b7f0dcd9",
+          "object": "chat.completion",
+          "created": 1796491072,
+          "model": "deepseek-flash",
+          "choices": [
+            {
+              "index": 0,
+              "message": {
+                "role": "assistant",
+                "content": "{\"answer\":\"В Day 23 реранкер — это cross-encoder `cross-encoder/mmarco-mMiniLMv2-L12-H384-v1`. Он применяется в режимах `vector_rerank` и `rewrite_hybrid_rerank`: сначала берётся top-N кандидатов (top-N=20), затем применяется threshold, после чего cross-encoder переранжирует оставшиеся и выбирается top-K (top-K=5). Порог threshold задан как -2.0. При жёстком пороге реранкер снижает мусор в контексте (junk rate), но может терять полезные чанки.\",\"citations\":[{\"chunk_id\":\"structural:3cb2a26ffe8b57a6\",\"source\":\"docs/day23-rerank.md\",\"section\":\"Поисковые режимы\",\"quote\":\"| `vector_rerank` | vector top-N → threshold → cross-encoder → top-K |\"},{\"chunk_id\":\"structural:3cb2a26ffe8b57a6\",\"source\":\"docs/day23-rerank.md\",\"section\":\"Поисковые режимы\",\"quote\":\"Reranker: `cross-encoder/mmarco-mMiniLMv2-L12-H384-v1`.\"},{\"chunk_id\":\"structural:3cb2a26ffe8b57a6\",\"source\":\"docs/day23-rerank.md\",\"section\":\"Поисковые режимы\",\"quote\":\"Параметры сравнения: `top-N=20`, `top-K=5`, `threshold=-2.0`.\"},{\"chunk_id\":\"structural:bf96a886ec45b374\",\"source\":\"docs/day23-rerank.md\",\"section\":\"Сравнение\",\"quote\":\"Реранкер снижает мусор в контексте (junk rate), но при жёстком пороге может терять полезные чанки.\"}],\"insufficient\":false,\"clarification\":\"\"}"
+              },
+              "logprobs": null,
+              "finish_reason": "stop"
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 2515,
+            "completion_tokens": 429,
+            "total_tokens": 2944,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            },
+            "prompt_cache_hit_tokens": 0,
+            "prompt_cache_miss_tokens": 2515
+          },
+          "system_fingerprint": "bc19ba97cbe016479903222bb1578db6"
+        },
+        "citations": [
+          {
+            "chunk_id": "structural:3cb2a26ffe8b57a6",
+            "source": "docs/day23-rerank.md",
+            "section": "Поисковые режимы",
+            "quote": "| `vector_rerank` | vector top-N → threshold → cross-encoder → top-K |",
+            "verified": true,
+            "reason": ""
+          },
+          {
+            "chunk_id": "structural:3cb2a26ffe8b57a6",
+            "source": "docs/day23-rerank.md",
+            "section": "Поисковые режимы",
+            "quote": "Reranker: `cross-encoder/mmarco-mMiniLMv2-L12-H384-v1`.",
+            "verified": true,
+            "reason": ""
+          },
+          {
+            "chunk_id": "structural:3cb2a26ffe8b57a6",
+            "source": "docs/day23-rerank.md",
+            "section": "Поисковые режимы",
+            "quote": "Параметры сравнения: `top-N=20`, `top-K=5`, `threshold=-2.0`.",
+            "verified": true,
+            "reason": ""
+          },
+          {
+            "chunk_id": "structural:bf96a886ec45b374",
+            "source": "docs/day23-rerank.md",
+            "section": "Сравнение",
+            "quote": "Реранкер снижает мусор в контексте (junk rate), но при жёстком пороге может терять полезные чанки.",
+            "verified": true,
+            "reason": ""
+          }
+        ],
+        "insufficient": false
+      },
+      "createdAt": "2026-12-05T17:17:53.336686+00:00"
+    }
+  ],
+  "memory": {
+    "goal": "Узнать порог reranker в Day 23",
+    "constraints": [],
+    "clarified": [
+      "В Day 23 порог (threshold) у reranker равен -2.0",
+      "Пользователь хочет узнать, как устроен reranker"
+    ],
+    "open_questions": [
+      "Что означает «Day 23» — день проекта, документация или иной контекст?",
+      "Какие именно аспекты устройства reranker интересуют пользователя (архитектура, принцип работы, настройка порога)?"
+    ]
+  }
+}

@@ -1,0 +1,117 @@
+[
+  {
+    "id": "reranker",
+    "title": "Сценарий 1",
+    "goal": "Понять, как в Day 23 устроен reranker",
+    "messages": [
+      {
+        "text": "Как в Day 23 устроен reranker?"
+      },
+      {
+        "text": "А какой у него порог?",
+        "expected_source": "docs/day23-rerank.md",
+        "expected_facts": [
+          "-2.0"
+        ]
+      },
+      {
+        "text": "А какие режимы поиска есть в Day 23?"
+      },
+      {
+        "text": "А сколько кандидатов до фильтра?",
+        "expected_source": "docs/day23-rerank.md",
+        "expected_facts": [
+          "top-N=20"
+        ]
+      },
+      {
+        "text": "А цитаты берутся из отобранных чанков?"
+      },
+      {
+        "text": "А как это связано с hybrid?",
+        "expected_source": "docs/day23-rerank.md",
+        "expected_facts": [
+          "hybrid"
+        ]
+      },
+      {
+        "text": "А в каком режиме поиска применяется reranker?"
+      },
+      {
+        "text": "А какой top-K остаётся после фильтра?",
+        "expected_source": "docs/day23-rerank.md",
+        "expected_facts": [
+          "top-K=5"
+        ]
+      },
+      {
+        "text": "А какие top-N и top-K используются по умолчанию?",
+        "expected_source": "docs/day23-rerank.md",
+        "expected_facts": [
+          "top-N=20",
+          "top-K=5"
+        ]
+      },
+      {
+        "text": "Напомни, какая была цель диалога?"
+      }
+    ]
+  },
+  {
+    "id": "indexes",
+    "title": "Сценарий 2",
+    "goal": "Понять, какие индексы и порты используются в Day 21–22",
+    "messages": [
+      {
+        "text": "Какие индексы и файлы structural и fixed есть в Day 21?"
+      },
+      {
+        "text": "А файл index_structural.sqlite у structural?",
+        "expected_source": "docs/day21-rag-index.md",
+        "expected_facts": [
+          "index_structural.sqlite"
+        ]
+      },
+      {
+        "text": "Где лежит manifest.json?"
+      },
+      {
+        "text": "А файл index_fixed.sqlite у fixed?",
+        "expected_source": "docs/day21-rag-index.md",
+        "expected_facts": [
+          "index_fixed.sqlite"
+        ]
+      },
+      {
+        "text": "На каком порту открывается веб-интерфейс Day 22?"
+      },
+      {
+        "text": "А на каком порту открывается Day 22?",
+        "expected_source": "docs/day22-rag.md",
+        "expected_facts": [
+          "8092"
+        ]
+      },
+      {
+        "text": "Сколько чанков в structural?"
+      },
+      {
+        "text": "Где лежит manifest.json?",
+        "expected_source": "docs/day21-rag-index.md",
+        "expected_facts": [
+          "manifest.json"
+        ]
+      },
+      {
+        "text": "Чем fixed отличается от structural?"
+      },
+      {
+        "text": "Сколько чанков в fixed?",
+        "expected_source": "docs/day21-rag-index.md",
+        "expected_facts": [
+          "271"
+        ]
+      }
+    ]
+  }
+]

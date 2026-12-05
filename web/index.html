@@ -1,0 +1,1837 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RAG Memory Chat · День 25</title>
+<style>
+  :root {
+    --bg: #edf1f6;
+    --grid: rgba(30, 58, 95, .055);
+    --card: #ffffff;
+    --ink: #13243a;
+    --muted: #65748a;
+    --line: #d8e0ea;
+    --line-2: #c4d0de;
+    --navy: #10243b;
+    --blue: #2563eb;
+    --blue-soft: #e9f0ff;
+    --amber: #e08a00;
+    --amber-soft: #fff3dc;
+    --green: #0f8a5f;
+    --green-soft: #e6f6ef;
+    --red: #c73838;
+    --red-soft: #fdecec;
+    --mono: Consolas, "Courier New", monospace;
+    --shadow: 0 14px 38px rgba(18, 40, 70, .08);
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html, body { min-height: 100%; margin: 0; }
+  body {
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    color: var(--ink);
+    background-color: var(--bg);
+    background-image:
+      linear-gradient(var(--grid) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+    background-size: 24px 24px;
+  }
+  button, input { font-family: inherit; }
+  .app { min-height: 100vh; display: flex; flex-direction: column; }
+  .topbar {
+    display: flex; align-items: center; gap: 14px; padding: 12px 20px;
+    background: var(--navy); color: #fff; border-bottom: 3px solid var(--amber);
+    position: sticky; top: 0; z-index: 20;
+  }
+  .logo {
+    width: 42px; height: 42px; flex: 0 0 auto; display: grid; place-items: center;
+    border-radius: 9px; background: var(--amber); color: #1b1200;
+    font-family: var(--mono); font-size: 14px; font-weight: 700;
+  }
+  .brand h1 { margin: 0; font-size: 17px; letter-spacing: .3px; }
+  .brand p { margin: 2px 0 0; font-size: 11px; color: #9fb2c9; }
+  .topbar .spacer { flex: 1; }
+  .badge {
+    font-family: var(--mono); font-size: 10.5px; padding: 5px 10px; border-radius: 999px;
+    border: 1px solid rgba(255,255,255,.18); background: rgba(255,255,255,.06);
+    color: #c6d4e6; white-space: nowrap;
+  }
+  .badge.ok { color: #8fe3bb; border-color: rgba(143,227,187,.35); }
+  .badge.warn { color: #ffd184; border-color: rgba(255,209,132,.35); }
+  .layout { flex: 1; display: flex; min-height: 0; }
+  .sidebar {
+    width: 350px; flex: 0 0 auto; padding: 16px; border-right: 1px solid var(--line);
+    background: rgba(255,255,255,.55); overflow: visible;
+    display: flex; flex-direction: column; gap: 12px;
+  }
+  .block {
+    background: var(--card); border: 1px solid var(--line); border-radius: 13px;
+    box-shadow: var(--shadow); padding: 14px;
+  }
+  .block h3 {
+    margin: 0 0 10px; font-size: 11px; text-transform: uppercase;
+    letter-spacing: 1px; color: var(--muted);
+  }
+  .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .stat { padding: 9px 10px; border: 1px solid var(--line); border-radius: 8px; background: #f7f9fc; }
+  .stat b { display: block; font-size: 18px; line-height: 1.1; color: var(--ink); }
+  .stat span { display: block; margin-top: 3px; font-size: 9.5px; color: var(--muted); }
+  .index-item { padding: 9px 10px; border: 1px solid var(--line); border-radius: 8px; background: #f7f9fc; margin-bottom: 7px; }
+  .index-item:last-child { margin-bottom: 0; }
+  .index-head { display: flex; align-items: center; gap: 7px; }
+  .index-name { font-family: var(--mono); font-size: 11px; font-weight: 700; }
+  .index-state { margin-left: auto; padding: 1px 7px; border-radius: 999px; font-family: var(--mono); font-size: 9px; }
+  .index-state.ok { color: var(--green); background: var(--green-soft); }
+  .index-state.bad { color: var(--red); background: var(--red-soft); }
+  .index-meta { margin-top: 5px; font-size: 10px; color: var(--muted); }
+  .compare-card { padding: 9px 10px; border: 1px solid var(--line); border-left: 3px solid var(--blue); border-radius: 8px; background: #f7f9fc; margin-bottom: 7px; }
+  .compare-card:last-child { margin-bottom: 0; }
+  .compare-card.structural { border-left-color: var(--green); }
+  .compare-head { display: flex; align-items: baseline; gap: 8px; }
+  .compare-name { font-family: var(--mono); font-size: 11px; font-weight: 700; }
+  .compare-count { margin-left: auto; font-family: var(--mono); font-size: 9.5px; color: var(--muted); }
+  .compare-stats { display: flex; gap: 12px; margin-top: 5px; font-size: 9.5px; color: var(--muted); }
+  .compare-stats b { font-family: var(--mono); font-size: 10.5px; color: var(--ink); }
+  .main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 14px; padding: 16px; overflow: visible; }
+  .view-tabs { display: flex; gap: 6px; }
+  .view-tab {
+    padding: 8px 13px; border: 1px solid var(--line); border-radius: 8px;
+    background: rgba(255,255,255,.75); color: var(--muted); font-size: 12px; cursor: pointer;
+  }
+  .view-tab:hover, .view-tab.active { color: var(--blue); border-color: var(--blue); background: #fff; }
+  .chunk-toolbar {
+    display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+    padding: 12px 16px; border-bottom: 1px solid var(--line); background: #fbfcfe;
+  }
+  .segmented { display: flex; border: 1px solid var(--line-2); border-radius: 8px; overflow: hidden; }
+  .segmented button {
+    padding: 7px 11px; border: 0; border-right: 1px solid var(--line); background: #fff;
+    color: var(--muted); font-family: var(--mono); font-size: 10.5px; cursor: pointer;
+  }
+  .segmented button:last-child { border-right: 0; }
+  .segmented button.active { color: #fff; background: var(--blue); }
+  .chunk-toolbar select, .chunk-toolbar input[type="search"] {
+    height: 32px; padding: 0 9px; border: 1px solid var(--line-2); border-radius: 7px;
+    background: #fff; color: var(--ink); font-size: 11px; outline: none;
+  }
+  .chunk-toolbar select { max-width: 190px; }
+  .chunk-toolbar input[type="search"] { flex: 1; min-width: 170px; }
+  .chunk-toolbar select:focus, .chunk-toolbar input[type="search"]:focus { border-color: var(--blue); }
+  .problems-check { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--muted); white-space: nowrap; }
+  .problems-check input { accent-color: var(--red); }
+  .chunk-layout { display: grid; grid-template-columns: 360px minmax(0, 1fr); min-height: 440px; }
+  .chunk-list { max-height: 70vh; overflow: auto; border-right: 1px solid var(--line); background: #fbfcfe; padding: 8px; }
+  .chunk-item {
+    padding: 9px 10px; margin-bottom: 6px; border: 1px solid var(--line);
+    border-radius: 8px; background: #fff; cursor: pointer;
+  }
+  .chunk-item:hover { border-color: var(--blue); }
+  .chunk-item.active { border-color: var(--blue); background: var(--blue-soft); }
+  .chunk-item:last-child { margin-bottom: 0; }
+  .chunk-item-top { display: flex; align-items: center; gap: 7px; }
+  .chunk-item-id { font-family: var(--mono); font-size: 9.5px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .chunk-item-size { margin-left: auto; font-family: var(--mono); font-size: 9.5px; color: var(--muted); white-space: nowrap; }
+  .chunk-source { margin-top: 4px; font-family: var(--mono); font-size: 10px; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .chunk-section { margin-top: 2px; font-size: 10px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .chunk-flags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+  .flag { padding: 1px 6px; border-radius: 999px; font-family: var(--mono); font-size: 8.5px; color: var(--red); background: var(--red-soft); }
+  .flag.ok { color: var(--green); background: var(--green-soft); }
+  .chunk-detail { padding: 16px; min-width: 0; }
+  .chunk-empty { padding: 30px; text-align: center; color: var(--muted); font-size: 12px; }
+  .detail-head { display: flex; align-items: flex-start; gap: 10px; flex-wrap: wrap; }
+  .detail-head h3 { margin: 0; font-family: var(--mono); font-size: 13px; overflow-wrap: anywhere; }
+  .detail-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px 14px; margin: 12px 0; padding: 11px 12px; border: 1px solid var(--line); border-radius: 8px; background: #f7f9fc; }
+  .detail-grid div { min-width: 0; }
+  .detail-grid span { display: block; font-size: 9px; text-transform: uppercase; letter-spacing: .4px; color: var(--muted); }
+  .detail-grid b { display: block; margin-top: 2px; font-family: var(--mono); font-size: 10.5px; font-weight: 500; overflow-wrap: anywhere; }
+  .detail-flags { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 12px; }
+  .detail-content { margin: 0; padding: 13px; border-radius: 8px; background: #101d2e; color: #dbe6f4; font-family: var(--mono); font-size: 11px; line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .scenario-memory { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 12px 0; }
+  .scenario-memory-card { padding: 10px 11px; border: 1px solid var(--line); border-radius: 9px; background: #f7f9fc; font-size: 10.5px; }
+  .scenario-memory-card > b { display: block; margin-bottom: 6px; font-family: var(--mono); font-size: 10.5px; }
+  .scenario-memory-card .memory-goal { background: #fff; }
+  .scenario-memory-card ul { max-height: 100px; overflow: auto; }
+  .memory-goal { font-size: 11px; line-height: 1.45; color: var(--ink); padding: 7px 8px; border-radius: 7px; background: var(--blue-soft); }
+  .memory-section { margin-top: 8px; font-size: 10px; color: var(--muted); }
+  .memory-section b { display: block; margin-bottom: 3px; font-family: var(--mono); font-size: 9px; text-transform: uppercase; letter-spacing: .4px; }
+  .memory-section ul { margin: 0; padding-left: 16px; }
+  .memory-section li { margin-bottom: 2px; line-height: 1.35; }
+  .chat-controls { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+  .chat-controls select {
+    height: 30px; padding: 0 7px; border: 1px solid var(--line-2); border-radius: 7px;
+    background: #fff; color: var(--ink); font-family: var(--mono); font-size: 10px;
+  }
+  .rag-switch {
+    display: flex; align-items: center; gap: 6px; padding: 6px 9px; border: 1px solid var(--line);
+    border-radius: 7px; background: #f7f9fc; font-family: var(--mono); font-size: 10.5px; cursor: pointer;
+  }
+  .rag-switch input { accent-color: var(--green); }
+  .chat-clear { width: auto; padding: 6px 10px; font-size: 10.5px; }
+  .chat-log {
+    min-height: 330px; max-height: 58vh; overflow: auto; padding: 18px;
+    display: flex; flex-direction: column; gap: 16px; background: #fbfcfe;
+  }
+  .chat-empty { margin: auto; max-width: 480px; text-align: center; color: var(--muted); font-size: 13px; line-height: 1.55; }
+  .chat-empty strong { display: block; color: var(--ink); font-size: 16px; margin-bottom: 6px; }
+  .chat-turn { display: flex; flex-direction: column; gap: 8px; }
+  .chat-user { display: flex; justify-content: flex-end; }
+  .chat-user div {
+    max-width: 78%; padding: 10px 13px; border-radius: 11px 11px 3px 11px;
+    background: var(--navy); color: #fff; font-size: 13px; line-height: 1.5; white-space: pre-wrap;
+  }
+  .chat-assistant {
+    max-width: 88%; padding: 11px 14px; border: 1px solid var(--line); border-radius: 11px 11px 11px 3px;
+    background: #fff; font-size: 13px; line-height: 1.55; white-space: pre-wrap; box-shadow: var(--shadow);
+  }
+  .chat-assistant.pending { color: var(--muted); }
+  .chat-assistant.error { border-color: #e7b1b1; background: var(--red-soft); color: var(--red); }
+  .trace-block { border: 1px solid var(--line); border-radius: 9px; background: #fff; margin: 8px 0; overflow: hidden; }
+  .trace-block > summary { padding: 8px 11px; cursor: pointer; font-family: var(--mono); font-size: 10px; color: var(--blue); background: #f7f9fc; }
+  .trace-body { padding: 10px 12px; display: flex; flex-direction: column; gap: 9px; }
+  .trace-section > b { display: block; margin-bottom: 3px; font-family: var(--mono); font-size: 9px; text-transform: uppercase; letter-spacing: .4px; color: var(--muted); }
+  .trace-section p { margin: 0; font-size: 11px; line-height: 1.4; }
+  .trace-section pre, .trace-sub pre { margin: 5px 0 0; padding: 8px; max-height: 240px; overflow: auto; border-radius: 6px; background: #101d2e; color: #c9d8ea; font-family: var(--mono); font-size: 9.5px; line-height: 1.4; white-space: pre-wrap; }
+  .trace-chunk { padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px; margin-top: 5px; background: #fbfcfe; }
+  .trace-chunk b { font-family: var(--mono); font-size: 9.5px; }
+  .trace-chunk span { float: right; font-family: var(--mono); font-size: 9px; color: var(--muted); }
+  .trace-chunk p { margin: 3px 0 0; font-size: 10px; color: var(--muted); }
+  .trace-sub { margin-top: 5px; }
+  .trace-sub > summary { cursor: pointer; font-family: var(--mono); font-size: 9.5px; color: var(--muted); }
+  .trace-citation { padding: 5px 7px; margin-top: 5px; border-radius: 5px; font-size: 10px; background: var(--red-soft); }
+  .trace-citation.ok { background: var(--green-soft); }
+  .trace-citation p { margin: 3px 0 0; }
+  .chat-trace { max-width: 88%; border: 1px solid var(--line); border-radius: 9px; background: #fff; }
+  .chat-trace summary { padding: 8px 11px; cursor: pointer; font-family: var(--mono); font-size: 10px; color: var(--muted); user-select: none; }
+  .chat-trace summary::before { content: "▸ "; color: var(--blue); }
+  .chat-trace[open] summary::before { content: "▾ "; }
+  .chat-trace pre {
+    margin: 0; padding: 10px 11px; border-top: 1px solid var(--line);
+    background: #101d2e; color: #c9d8ea; font-family: var(--mono); font-size: 10px;
+    line-height: 1.45; white-space: pre-wrap; overflow-wrap: anywhere;
+  }
+  .chat-sources { max-width: 88%; border: 1px solid var(--line); border-radius: 9px; background: #fff; }
+  .chat-sources summary { padding: 8px 11px; cursor: pointer; font-family: var(--mono); font-size: 10px; color: var(--muted); }
+  .source-item { padding: 8px 11px; border-top: 1px solid var(--line); font-size: 10.5px; }
+  .source-item b { font-family: var(--mono); font-size: 10px; }
+  .source-item p { margin: 4px 0 0; color: var(--muted); line-height: 1.4; }
+  .chat-composer { display: flex; gap: 10px; padding: 13px 16px; border-top: 1px solid var(--line); background: #fff; }
+  .chat-composer textarea {
+    flex: 1; resize: none; border: 1px solid var(--line-2); border-radius: 9px;
+    padding: 10px 12px; font-size: 13px; line-height: 1.45; outline: none;
+  }
+  .chat-composer textarea:focus { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(37,99,235,.12); }
+  .chat-composer .primary { padding: 0 18px; }
+  .chat-composer .primary:disabled { opacity: .55; }
+  .eval-controls { display: flex; align-items: center; gap: 8px; }
+  .eval-controls .primary { padding: 8px 13px; font-size: 11px; }
+  .eval-runline { margin: 10px 0; }
+  .eval-log { min-height: 70px; max-height: 180px; margin-bottom: 12px; }
+  .eval-table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 9px; }
+  .eval-table { width: 100%; border-collapse: collapse; font-size: 11px; }
+  .eval-table th { padding: 7px 8px; background: #f3f6fa; color: var(--muted); font-size: 9.5px; text-align: left; text-transform: uppercase; letter-spacing: .3px; }
+  .eval-table td { padding: 7px 8px; border-top: 1px solid var(--line); vertical-align: top; }
+  .eval-table tbody tr { cursor: pointer; }
+  .eval-table tbody tr:hover td { background: var(--blue-soft); }
+  .eval-table tbody tr.active td { background: var(--blue-soft); }
+  .eval-table .qcell { max-width: 320px; }
+  .eval-table .yes { color: var(--green); font-family: var(--mono); }
+  .eval-table .no { color: var(--red); font-family: var(--mono); }
+  .eval-detail { margin-top: 14px; }
+  .compare-help { margin: 12px 0 14px; padding: 12px 13px; border: 1px solid var(--line); border-radius: 9px; background: #f7f9fc; }
+  .compare-help-title { margin: 0 0 7px; font-size: 10px; text-transform: uppercase; letter-spacing: .5px; color: var(--muted); }
+  .compare-help-title:not(:first-child) { margin-top: 12px; }
+  .compare-help-grid { display: grid; grid-template-columns: 135px minmax(0, 1fr); gap: 7px 12px; }
+  .compare-help-grid div { display: contents; }
+  .compare-help-grid b { display: block; margin: 0; padding-top: 1px; font-family: var(--mono); font-size: 10px; color: var(--ink); }
+  .compare-help-grid span { display: block; margin: 0; font-size: 10.5px; line-height: 1.45; color: var(--muted); }
+  .compare-picker { display: flex; gap: 8px; align-items: center; margin: 12px 0; flex-wrap: wrap; }
+  .compare-picker select { height: 32px; padding: 0 8px; border: 1px solid var(--line-2); border-radius: 7px; background: #fff; font-size: 11px; }
+  .eval-block { border: 1px solid var(--line); border-radius: 9px; padding: 12px; margin-bottom: 10px; background: #fff; }
+  .eval-block h4 { margin: 0 0 7px; font-size: 11px; text-transform: uppercase; letter-spacing: .4px; color: var(--muted); }
+  .eval-block p { margin: 5px 0; font-size: 12px; line-height: 1.5; }
+  .eval-answer { padding: 10px 12px; border-radius: 8px; background: #f7f9fc; font-size: 12px; line-height: 1.55; white-space: pre-wrap; }
+  .eval-answer.rag { border-left: 3px solid var(--green); }
+  .eval-answer.plain { border-left: 3px solid var(--amber); }
+  .eval-meta { display: flex; gap: 8px; flex-wrap: wrap; margin: 7px 0; }
+  .eval-meta span { padding: 2px 7px; border-radius: 999px; background: #f1f4f8; font-family: var(--mono); font-size: 9.5px; color: var(--muted); }
+  .eval-source { padding: 9px 10px; border: 1px solid var(--line); border-radius: 7px; margin-bottom: 6px; }
+'  .eval-source.hit { border-color: #b9e3d2; background: var(--green-soft); }
+  .eval-source.miss { border-color: #e7b1b1; background: var(--red-soft); }
+  .eval-source.neutral { border-color: var(--line); background: #fff; }
+  .scenario-verdict { display: flex; align-items: flex-start; gap: 7px; margin-top: 6px; padding: 6px 8px; border-radius: 6px; background: #f1f4f8; font-size: 10px; line-height: 1.35; }
+  .scenario-verdict b { flex: 0 0 auto; font-family: var(--mono); font-size: 9.5px; }
+  .scenario-verdict.hit { color: var(--green); background: var(--green-soft); }
+  .scenario-verdict.miss { color: var(--red); background: var(--red-soft); }
+  .scenario-verdict.neutral { color: var(--muted); }
+  .eval-source b { font-family: var(--mono); font-size: 10px; }
+  .eval-source p { margin: 4px 0 0; font-size: 10.5px; line-height: 1.4; color: var(--muted); white-space: pre-wrap; }
+  .scenario-line { margin-top: 5px; font-size: 10.5px; line-height: 1.45; color: var(--muted); white-space: pre-wrap; }
+  .scenario-line b { color: var(--ink); }
+  .scenario-line.answer { margin-top: 8px; padding: 7px 8px; border-radius: 6px; background: #f7f9fc; color: var(--ink); }
+  .eval-trace { border: 1px solid var(--line); border-radius: 8px; background: #fff; margin-top: 7px; }
+  .eval-trace summary { padding: 7px 10px; cursor: pointer; font-family: var(--mono); font-size: 10px; color: var(--muted); }
+  .eval-trace pre { margin: 0; padding: 10px; border-top: 1px solid var(--line); background: #101d2e; color: #c9d8ea; font-family: var(--mono); font-size: 9.5px; line-height: 1.45; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .panel { background: var(--card); border: 1px solid var(--line); border-radius: 13px; box-shadow: var(--shadow); overflow: hidden; }
+  .panel-head { display: flex; align-items: center; gap: 12px; padding: 13px 16px; border-bottom: 1px solid var(--line); background: rgba(247,249,252,.8); }
+  .panel-head h2 { margin: 0; font-size: 15px; }
+  .panel-head p { margin: 3px 0 0; font-size: 11px; color: var(--muted); }
+  .panel-body { padding: 16px; }
+  .build-actions { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .primary {
+    padding: 12px 20px; border-radius: 9px; border: 1px solid var(--blue);
+    background: var(--blue); color: #fff; font-size: 13px; font-weight: 700; cursor: pointer;
+  }
+  .primary:hover:not(:disabled) { filter: brightness(1.08); }
+  .primary:disabled { opacity: .55; cursor: default; }
+  .ghost {
+    width: 100%; padding: 10px 12px; border-radius: 9px; border: 1px solid var(--line-2);
+    background: #fff; color: var(--muted); font-size: 12px; cursor: pointer;
+  }
+  .ghost:hover:not(:disabled) { color: var(--red); border-color: #e7b1b1; background: var(--red-soft); }
+  .ghost:disabled { opacity: .5; cursor: default; }
+  .chat-controls .chat-clear { width: auto; }
+  .status { display: flex; align-items: center; gap: 8px; font-family: var(--mono); font-size: 10.5px; color: var(--muted); }
+  .spinner {
+    width: 13px; height: 13px; border-radius: 50%; border: 2px solid var(--line-2);
+    border-top-color: var(--blue); animation: spin .8s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .build-note { margin: 9px 0 0; color: var(--muted); font-size: 11px; line-height: 1.45; }
+  .log {
+    margin: 12px 0 0; min-height: 190px; max-height: 360px; overflow: auto;
+    padding: 12px; border-radius: 9px; background: #101d2e; color: #c9d8ea;
+    font-family: var(--mono); font-size: 10.5px; line-height: 1.5; white-space: pre-wrap;
+  }
+  .tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+  .tab {
+    padding: 6px 10px; border: 1px solid var(--line); border-radius: 7px;
+    background: #fff; color: var(--muted); font-size: 11px; cursor: pointer;
+  }
+  .tab:hover, .tab.active { border-color: var(--blue); color: var(--blue); background: var(--blue-soft); }
+  .summary-strip { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-bottom: 12px; }
+  .summary-card { border: 1px solid var(--line); border-radius: 9px; padding: 11px 12px; background: #f7f9fc; }
+  .summary-card b { display: block; font-family: var(--mono); font-size: 11px; }
+  .summary-card .big { margin: 5px 0 2px; font-size: 20px; font-weight: 700; color: var(--ink); }
+  .summary-card span { font-size: 10px; color: var(--muted); line-height: 1.35; }
+  .summary-card.delta { background: var(--green-soft); border-color: #b9e3d2; }
+  .summary-card.delta .big { color: var(--green); }
+  .report {
+    margin: 0; min-height: 320px; overflow: visible; padding: 18px 20px;
+    background: #fff; color: var(--ink); font-size: 12.5px; line-height: 1.6;
+  }
+  .report h1 { margin: 0 0 14px; font-size: 20px; }
+  .report h2 { margin: 24px 0 9px; padding-top: 14px; border-top: 1px solid var(--line); font-size: 16px; }
+  .report h3 { margin: 18px 0 7px; font-size: 13.5px; }
+  .report p { margin: 7px 0; }
+  .report ul, .report ol { margin: 7px 0; padding-left: 22px; }
+  .report table { width: 100%; margin: 9px 0 14px; border-collapse: collapse; font-size: 11.5px; }
+  .report th, .report td { padding: 6px 8px; border: 1px solid var(--line); text-align: left; vertical-align: top; }
+  .report th { background: #f3f6fa; color: var(--muted); font-size: 10.5px; text-transform: uppercase; letter-spacing: .3px; }
+  .report tr:nth-child(even) td { background: #fbfcfe; }
+  .report code { padding: 1px 4px; border-radius: 4px; background: #f1f4f8; font-family: var(--mono); font-size: 10.5px; }
+  .report pre { margin: 8px 0; padding: 11px; border-radius: 7px; background: #101d2e; color: #c9d8ea; overflow: auto; }
+  .report pre code { padding: 0; background: transparent; color: inherit; font-size: 10.5px; }
+  .report blockquote { margin: 9px 0; padding: 7px 11px; border-left: 3px solid var(--amber); background: var(--amber-soft); }
+  .report hr { border: 0; border-top: 1px solid var(--line); margin: 16px 0; }
+  .error { color: var(--red); background: var(--red-soft); border: 1px solid #e7b1b1; padding: 9px 11px; border-radius: 8px; font-size: 11px; margin-top: 10px; }
+  @media (max-width: 980px) {
+    .layout { flex-direction: column; }
+    .sidebar { width: 100%; border-right: 0; border-bottom: 1px solid var(--line); max-height: none; }
+    .main { min-height: 0; padding: 12px; }
+    .chunk-layout { grid-template-columns: 1fr; }
+    .chunk-list { max-height: 40vh; border-right: 0; border-bottom: 1px solid var(--line); }
+    .detail-grid { grid-template-columns: 1fr; }
+    .brand p, .badge { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="logo">D25</div>
+    <div class="brand">
+      <h1>RAG Memory Chat</h1>
+      <p>AI Advent Challenge · День 25 · RAG-чат с памятью и восстановлением вопросов</p>
+    </div>
+    <div class="spacer"></div>
+    <span class="badge" id="docsBadge">docs: —</span>
+    <span class="badge" id="pagesBadge">pages: —</span>
+    <span class="badge" id="modelBadge">deepseek-flash</span>
+    <span class="badge ok" id="ragBadge">RAG: ready</span>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="block">
+        <h3>Корпус</h3>
+        <div class="stat-grid">
+          <div class="stat"><b id="statDocs">—</b><span>документов</span></div>
+          <div class="stat"><b id="statPages">—</b><span>страниц</span></div>
+          <div class="stat"><b id="statChars">—</b><span>символов</span></div>
+          <div class="stat"><b id="statPdf">—</b><span>PDF-страниц</span></div>
+        </div>
+      </div>
+
+      <div class="block">
+        <h3>Индексы</h3>
+        <div id="indexList"></div>
+      </div>
+
+      <div class="block memory-block" id="memoryBlock">
+        <h3 id="memoryTitle">Память поиска</h3>
+        <div id="memoryBox"></div>
+      </div>
+
+      <button class="ghost" id="clearChatsBtn" type="button">Очистить чаты</button>
+      <button class="ghost" id="resetBtn" type="button">Очистить индексы и отчёты</button>
+    </aside>
+
+    <main class="main">
+      <div class="view-tabs">
+        <button class="view-tab active" type="button" data-view="chat">Поиск</button>
+        <button class="view-tab" type="button" data-view="build">Сборка</button>
+        <button class="view-tab" type="button" data-view="chunks">Чанки</button>
+        <button class="view-tab" type="button" data-view="scenarios">Сценарии</button>
+      </div>
+
+      <section class="panel view" id="viewChat">
+        <div class="panel-head">
+          <div>
+            <h2>Поиск по документам</h2>
+            <p>Вопрос → поиск по индексу → контекст → DeepSeek. Под ответом видны найденные чанки.</p>
+          </div>
+          <div class="spacer"></div>
+          <div class="chat-controls">
+
+            <select id="chatStrategy">
+              <option value="structural">structural</option>
+              <option value="fixed">fixed</option>
+            </select>
+            <select id="chatMode">
+              <option value="hybrid" selected>hybrid</option>
+              <option value="vector">vector</option>
+              <option value="vector_rerank">vector + rerank</option>
+              <option value="rewrite_hybrid_rerank">rewrite + hybrid + rerank</option>
+            </select>
+            <select id="chatTopK">
+              <option value="5">top-5</option>
+              <option value="10">top-10</option>
+              <option value="15" selected>top-15</option>
+              <option value="20">top-20</option>
+            </select>
+            <button class="ghost chat-clear" id="chatClear" type="button">Очистить</button>
+          </div>
+        </div>
+        <div class="chat-log" id="chatLog">
+          <div class="chat-empty">
+            <strong>Задайте вопрос по документам</strong>
+            Например: «Как Day 20 маршрутизирует вызовы MCP?» или «Что такое RAG?».
+          </div>
+        </div>
+        <form class="chat-composer" id="chatForm">
+          <textarea id="chatInput" rows="2" placeholder="Вопрос по документам…"></textarea>
+          <button class="primary" id="chatSend" type="submit">Спросить</button>
+        </form>
+      </section>
+
+      <section class="panel view" id="viewBuild" hidden>
+        <div class="panel-head">
+          <div>
+            <h2>Сборка индекса</h2>
+            <p>Читает corpus/, режет документы двумя стратегиями и пересобирает SQLite-индексы.</p>
+          </div>
+          <div class="spacer"></div>
+          <div class="status" id="buildStatus"><span class="spinner" hidden id="spinner"></span><span id="statusText">готово к сборке</span></div>
+        </div>
+        <div class="panel-body">
+          <div class="build-actions">
+            <button class="primary" id="buildBtn" type="button">Построить индексы</button>
+            <span class="status" id="buildMeta"></span>
+          </div>
+          <p class="build-note">Первый запуск может занять несколько минут: загружается локальная модель эмбеддингов. Повторные запуски используют кэш.</p>
+          <pre class="log" id="buildLog">Лог сборки появится здесь.</pre>
+        </div>
+      </section>
+
+      <section class="panel view" id="viewChunks" hidden>
+        <div class="panel-head">
+          <div>
+            <h2>Просмотр чанков</h2>
+            <p>Что именно попало в индекс: текст, метаданные и найденные проблемы нарезки.</p>
+          </div>
+          <div class="spacer"></div>
+          <span class="status" id="chunkCount"></span>
+        </div>
+        <div class="chunk-toolbar">
+          <div class="segmented" id="chunkStrategy">
+            <button type="button" data-strategy="fixed">fixed</button>
+            <button class="active" type="button" data-strategy="structural">structural</button>
+          </div>
+          <select id="chunkSource"><option value="">Все источники</option></select>
+          <select id="chunkType"><option value="">Все типы</option></select>
+          <input id="chunkSearch" type="search" placeholder="Поиск по тексту чанка…">
+          <label class="problems-check"><input type="checkbox" id="chunkProblems"> Только проблемные</label>
+        </div>
+        <div class="chunk-layout">
+          <div class="chunk-list" id="chunkList"></div>
+          <div class="chunk-detail" id="chunkDetail">
+            <div class="chunk-empty">Выберите чанк слева.</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel view" id="viewReports" hidden>
+        <div class="panel-head">
+          <div>
+            <h2>Отчёты</h2>
+            <p>Результаты сравнения стратегий и проверка retrieval.</p>
+          </div>
+          <div class="spacer"></div>
+          <div class="tabs" id="reportTabs">
+            <button class="tab active" type="button" data-report="comparison.md">comparison.md</button>
+            <button class="tab" type="button" data-report="query_demo.md">query_demo.md</button>
+            <button class="tab" type="button" data-report="evaluation.md">evaluation.md</button>
+          </div>
+        </div>
+        <div class="panel-body">
+          <div class="summary-strip" id="reportSummary"></div>
+          <div class="report" id="reportView">Отчётов пока нет. Постройте индексы.</div>
+        </div>
+      </section>
+
+      <section class="panel view" id="viewEvaluation" hidden>
+        <div class="panel-head">
+          <div>
+            <h2>Оценка RAG</h2>
+            <p>10 контрольных вопросов: RAG vs no-RAG, поиск, разбор ошибок и полный trace.</p>
+          </div>
+          <div class="spacer"></div>
+          <div class="eval-controls">
+            <span class="badge ok">top-5</span>
+            <button class="primary" id="runEval" type="button">Запустить оценку</button>
+          </div>
+        </div>
+        <div class="panel-body">
+          <div class="summary-strip" id="evalSummary"></div>
+          <div class="eval-runline">
+            <span class="status"><span class="spinner" id="evalSpinner" hidden></span><span id="evalStatus">Оценка ещё не запускалась.</span></span>
+          </div>
+          <pre class="log eval-log" id="evalLog">Лог оценки появится здесь.</pre>
+          <div class="eval-table-wrap">
+            <table class="eval-table" id="evalTable">
+              <thead>
+                <tr><th>#</th><th>Вопрос</th><th>Источник</th><th>Retrieval</th><th>RAG</th><th>No-RAG</th><th>Ошибка</th></tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+          <div class="eval-detail" id="evalDetail">
+            <div class="chunk-empty">Выберите вопрос в таблице.</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel view" id="viewCompare" hidden>
+        <div class="panel-head">
+          <div>
+            <h2>Сравнение поиска</h2>
+            <p>vector / filter+rerank / hybrid / rewrite + top-N → top-K на обоих индексах.</p>
+          </div>
+          <div class="spacer"></div>
+          <button class="primary" id="runCompare" type="button">Запустить сравнение</button>
+        </div>
+        <div class="panel-body">
+          <div class="eval-runline">
+            <span class="status"><span class="spinner" id="compareSpinner" hidden></span><span id="compareStatus">Сравнение ещё не запускалось.</span></span>
+          </div>
+          <pre class="log eval-log" id="compareLog">Лог сравнения появится здесь.</pre>
+          <div class="eval-table-wrap">
+            <table class="eval-table" id="compareSummary">
+              <thead><tr><th>Вариант</th><th>Индекс</th><th>Hit</th><th>Miss</th><th>Junk</th><th>Junk rate</th><th>Ср. контекст</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+          <div class="compare-help">
+            <div class="compare-help-title">Что означают режимы</div>
+            <div class="compare-help-grid">
+              <div><b>vector</b><span>Только векторный поиск по эмбеддингам. Top-K без фильтрации и reranker.</span></div>
+              <div><b>vector_rerank</b><span>Vector top-20 → отсечение по порогу → cross-encoder reranker → top-5.</span></div>
+              <div><b>hybrid</b><span>Векторный поиск объединён с BM25. Помогает точным именам функций и путям.</span></div>
+              <div><b>rewrite_hybrid_rerank</b><span>LLM переписывает вопрос → hybrid top-20 → threshold → reranker → top-5.</span></div>
+            </div>
+            <div class="compare-help-title">Что означают метрики</div>
+            <div class="compare-help-grid">
+              <div><b>Hit</b><span>Сколько из 10 вопросов получили нужный чанк в финальном top-K.</span></div>
+              <div><b>Miss</b><span>Сколько вопросов остались без нужного чанка: 10 − Hit.</span></div>
+              <div><b>Junk</b><span>Сколько нерелевантных чанков осталось в контексте суммарно по 10 вопросам.</span></div>
+              <div><b>Junk rate</b><span>Доля мусорных чанков от всех чанков, попавших в финальный контекст.</span></div>
+              <div><b>Ср. контекст</b><span>Среднее число чанков в финальном контексте после фильтрации.</span></div>
+            </div>
+          </div>
+          <div class="compare-picker">
+            <select id="compareMode"></select>
+            <select id="compareStrategy"></select>
+            <span class="status" id="compareMeta"></span>
+          </div>
+          <div class="eval-table-wrap">
+            <table class="eval-table" id="compareQuestions">
+              <thead><tr><th>#</th><th>Вопрос</th><th>Hit</th><th>Junk</th><th>Top-N → Top-K</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+          <div class="eval-detail" id="compareDetail">
+            <div class="chunk-empty">Выберите вариант и вопрос.</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel view" id="viewCitations" hidden>
+        <div class="panel-head">
+          <div>
+            <h2>Проверка цитат</h2>
+            <p>10 обычных вопросов и 5 ловушек: источники, цитаты, дословная проверка и отказ.</p>
+          </div>
+          <div class="spacer"></div>
+          <button class="primary" id="runCitations" type="button">Запустить проверку</button>
+        </div>
+        <div class="panel-body">
+          <div class="eval-runline">
+            <span class="status"><span class="spinner" id="citeSpinner" hidden></span><span id="citeStatus">Проверка ещё не запускалась.</span></span>
+          </div>
+          <pre class="log eval-log" id="citeLog">Лог проверки появится здесь.</pre>
+          <div class="summary-strip" id="citeSummary"></div>
+          <div class="eval-table-wrap">
+            <table class="eval-table" id="citeTable">
+              <thead><tr><th>#</th><th>Вопрос</th><th>Тип</th><th>Источники</th><th>Цитаты</th><th>Verified</th><th>Не знаю</th><th>Статус</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+          <div class="compare-help">
+            <div class="compare-help-title">Что означают колонки</div>
+            <div class="compare-help-grid">
+              <div><b>Тип</b><span><b>normal</b> — ответ есть в базе; <b>trap</b> — ловушка, ответа в базе нет.</span></div>
+              <div><b>Источники</b><span>Есть ли в ответе ссылка с chunk_id, source и section.</span></div>
+              <div><b>Цитаты</b><span>Есть ли в ответе дословные цитаты из найденных чанков.</span></div>
+              <div><b>Verified</b><span>Сколько цитат подтверждено дословно. Формат: подтверждено / всего цитат.</span></div>
+              <div><b>Не знаю</b><span><b>да</b> — сработал порог, insufficient или не подтвердились цитаты. <b>нет</b> — модель дала содержательный ответ.</span></div>
+              <div><b>Статус</b><span><b>ok</b> — нормальный ответ; <b>insufficient</b> — мало контекста; <b>refused</b> — ловушка и отказ; <b>hallucinated</b> — ответ на ловушку без подтверждения.</span></div>
+            </div>
+            <div class="compare-help-title">Как проверяется цитата</div>
+            <div class="compare-help-grid">
+              <div><b>chunk_id</b><span>Должен существовать среди чанков, попавших в контекст.</span></div>
+              <div><b>source / section</b><span>Должны совпадать с метаданными выбранного чанка.</span></div>
+              <div><b>quote</b><span>Должна находиться в тексте чанка дословно после нормализации пробелов.</span></div>
+              <div><b>Смысл ответа</b><span>LLM-судья проверяет, подтверждают ли verified-цитаты смысл ответа.</span></div>
+            </div>
+          </div>
+          <div class="eval-detail" id="citeDetail">
+            <div class="chunk-empty">Выберите вопрос.</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel view" id="viewScenarios" hidden>
+        <div class="panel-head">
+          <div>
+            <h2>Длинные сценарии</h2>
+            <p>Два диалога по 10 сообщений: восстановление неполных вопросов и память задачи.</p>
+          </div>
+          <div class="spacer"></div>
+          <button class="primary" id="runScenarios" type="button">Запустить сценарии</button>
+        </div>
+        <div class="panel-body">
+          <div class="eval-runline">
+            <span class="status"><span class="spinner" id="scenarioSpinner" hidden></span><span id="scenarioStatus">Сценарии ещё не запускались.</span></span>
+          </div>
+          <pre class="log eval-log" id="scenarioLog">Лог сценариев появится здесь.</pre>
+          <div class="summary-strip" id="scenarioSummary"></div>
+          <div class="scenario-memory" id="scenarioMemory"></div>
+          <div class="eval-table-wrap">
+            <table class="eval-table" id="scenarioTable">
+              <thead><tr><th>Сценарий</th><th>Сообщений</th><th>Неполных</th><th>Hit original</th><th>Hit resolved</th><th>Цель</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+          <div class="compare-help">
+            <div class="compare-help-title">Что означают колонки</div>
+            <div class="compare-help-grid">
+              <div><b>Сценарий</b><span>Два длинных диалога: reranker и индексы/порты.</span></div>
+              <div><b>Сообщений</b><span>Сколько реплик пользователя прошло в сценарии.</span></div>
+              <div><b>Неполных</b><span>Сколько вопросов зависят от предыдущих реплик и требуют восстановления.</span></div>
+              <div><b>Hit original</b><span>В скольких неполных вопросах нужный чанк нашёлся по исходной короткой фразе.</span></div>
+              <div><b>Hit resolved</b><span>В скольких вопросах чанк нашёлся после восстановления полного вопроса из истории и памяти.</span></div>
+              <div><b>Цель</b><span>Сохранилась ли исходная цель диалога к концу сценария.</span></div>
+            </div>
+            <div class="compare-help-title">Как читать результат</div>
+            <div class="compare-help-grid">
+              <div><b>Original miss</b><span>По фразам в запросе поиск не понял, о чём речь.</span></div>
+              <div><b>Resolved hit</b><span>После восстановления вопроса поиск нашёл нужный чанк и источник.</span></div>
+              <div><b>Рост</b><span>Разница между resolved и original показывает эффект восстановления вопроса.</span></div>
+              <div><b>Ответы с источниками</b><span>В каждом ответе должны оставаться source, section и chunk_id.</span></div>
+            </div>
+          </div>
+          <div class="eval-detail" id="scenarioDetail">
+            <div class="chunk-empty">Запустите сценарии.</div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<script>
+  const state = {
+    data: null,
+    build: null,
+    polling: null,
+    currentReport: "comparison.md",
+    view: "chat",
+    chatTurns: [],
+    chatBusy: false,
+    evaluation: null,
+    evalOpen: null,
+    evalPolling: null,
+    comparison: null,
+    compareMode: "hybrid",
+    compareStrategy: "structural",
+    compareOpen: 0,
+    comparePolling: null,
+    citations: null,
+    citeOpen: 0,
+    citePolling: null,
+    scenarios: null,
+    scenarioOpen: 0,
+    scenarioPolling: null,
+    chunks: {
+      strategy: "structural", source: "", type: "", q: "", problems: false,
+      items: [], total: 0, selected: null, loaded: false, timer: null
+    }
+  };
+
+  const $ = (id) => document.getElementById(id);
+  const fmt = (value) => new Intl.NumberFormat("ru-RU").format(value || 0);
+  const bytes = (value) => value ? (value / 1024 / 1024).toFixed(1) + " МБ" : "—";
+  const esc = (value) => String(value == null ? "" : value).replace(/[&<>"']/g, (ch) => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  }[ch]));
+  const FLAG_LABELS = {
+    sentence_break: "разрыв предложения",
+    function_break: "разрыв функции",
+    table_break: "разрыв таблицы",
+    list_break: "разрыв списка",
+    no_heading: "нет заголовка",
+    no_signature: "нет сигнатуры",
+    table_without_header: "таблица без шапки",
+    list_without_intro: "список без вступления",
+    no_page_context: "нет контекста страницы"
+  };
+
+  function prettyJSON(value) {
+    if (!value) return "";
+    try {
+      return JSON.stringify(value, null, 2);
+    } catch {
+      return String(value);
+    }
+  }
+
+  async function api(path, options) {
+    const response = await fetch(path, options);
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(data.error || data.message || ("HTTP " + response.status));
+    return data;
+  }
+
+  function render() {
+    const data = state.data || {};
+    const manifest = data.manifest || {};
+    const docs = manifest.document_count || data.corpusFiles || 0;
+    $("docsBadge").textContent = "docs: " + docs;
+    $("pagesBadge").textContent = "pages: " + (manifest.estimated_pages ?? "—");
+    $("modelBadge").textContent = data.model || "deepseek-flash";
+    const ragBadge = $("ragBadge");
+    ragBadge.textContent = data.configured ? "RAG: ready" : "RAG: нужен ключ";
+    ragBadge.className = "badge " + (data.configured ? "ok" : "warn");
+    $("statDocs").textContent = docs || "—";
+    $("statPages").textContent = manifest.estimated_pages ?? "—";
+    $("statChars").textContent = manifest.total_chars ? fmt(manifest.total_chars) : "—";
+    $("statPdf").textContent = manifest.pdf_pages ?? "—";
+    renderMemory();
+
+    const indexes = data.indexes || {};
+    $("indexList").innerHTML = ["fixed", "structural"].map((name) => {
+      const info = indexes[name] || {};
+      const ok = !!info.exists;
+      return `<div class="index-item">
+        <div class="index-head">
+          <span class="index-name">index_${name}.sqlite</span>
+          <span class="index-state ${ok ? "ok" : "bad"}">${ok ? "готов" : "нет"}</span>
+        </div>
+        <div class="index-meta">${ok ? `${fmt(info.chunks)} чанков · ${bytes(info.bytes)} · ${info.dimension || "—"}d` : "будет создан при сборке"}</div>
+      </div>`;
+    }).join("");
+
+
+    const build = state.build || data.build || {};
+    renderBuild(build);
+    if (!build.running) {
+      $("statusText").textContent = build.exitCode === 0 ? "сборка завершена" : "готово к сборке";
+    }
+  }
+
+  function memoryMarkup(memory, emptyText) {
+    const constraints = (memory.constraints || []).map((item) => `<li>${esc(item)}</li>`).join("");
+    const clarified = (memory.clarified || []).map((item) => `<li>${esc(item)}</li>`).join("");
+    return `
+      <div class="memory-goal">${esc(memory.goal || emptyText)}</div>
+      ${constraints ? `<div class="memory-section"><b>Ограничения</b><ul>${constraints}</ul></div>` : ""}
+      ${clarified ? `<div class="memory-section"><b>Уточнено</b><ul>${clarified}</ul></div>` : ""}`;
+  }
+
+  function renderMemory() {
+    const block = $("memoryBlock");
+    if (!block) return;
+    if (state.view === "scenarios") {
+      block.hidden = false;
+      $("memoryTitle").textContent = "Память сценария";
+      const scenarios = state.scenarios?.scenarios || [];
+      const scenario = scenarios[state.scenarioOpen];
+      if (!scenario) {
+        $("memoryBox").innerHTML = `<div class="index-meta">${scenarios.length ? "Выберите сценарий." : "Сценарии ещё не запускались."}</div>`;
+        return;
+      }
+      $("memoryBox").innerHTML = `<div class="scenario-memory-card"><b>${esc(scenario.title || scenario.id)}</b>${memoryMarkup(scenario.memory || {}, "Цель не определена.")}</div>`;
+      return;
+    }
+    if (state.view === "chat") {
+      block.hidden = false;
+      $("memoryTitle").textContent = "Память поиска";
+      $("memoryBox").innerHTML = memoryMarkup(state.data?.memory || {}, "Цель пока не определена.");
+      return;
+    }
+    block.hidden = true;
+  }
+
+  function renderSummary(strategies) {
+    const fixed = strategies.fixed;
+    const structural = strategies.structural;
+    if (!fixed || !structural) {
+      $("reportSummary").innerHTML = '<div class="index-meta">Сводка появится после сборки индексов.</div>';
+      return;
+    }
+    const deltaBreaks = fixed.breaks.any - structural.breaks.any;
+    const deltaContext = fixed.contextless.total - structural.contextless.total;
+    $("reportSummary").innerHTML = `
+      <div class="summary-card">
+        <b>fixed</b>
+        <div class="big">${fmt(fixed.count)} чанков</div>
+        <span>${fixed.breaks.any} с разрывами · ${fixed.contextless.total} без контекста</span>
+      </div>
+      <div class="summary-card">
+        <b>structural</b>
+        <div class="big">${fmt(structural.count)} чанков</div>
+        <span>${structural.breaks.any} с разрывами · ${structural.contextless.total} без контекста</span>
+      </div>
+      <div class="summary-card delta">
+        <b>Разница</b>
+        <div class="big">−${deltaBreaks} / −${deltaContext}</div>
+        <span>меньше разрывов / меньше потерь контекста у structural</span>
+      </div>`;
+  }
+
+  function switchView(view) {
+    state.view = view;
+    document.querySelectorAll(".view-tab").forEach((tab) => {
+      tab.classList.toggle("active", tab.dataset.view === view);
+    });
+    document.querySelectorAll(".view").forEach((panel) => {
+      panel.hidden = panel.id !== "view" + view[0].toUpperCase() + view.slice(1);
+    });
+    if (view === "chunks" && !state.chunks.loaded) loadChunks();
+    if (view === "evaluation") loadEvaluation();
+    if (view === "compare") loadComparison();
+    if (view === "citations") loadCitations();
+    if (view === "scenarios") loadScenarios();
+    if (view === "reports" && state.data?.reports?.[state.currentReport]) {
+      loadReport(state.currentReport);
+    }
+    renderMemory();
+  }
+
+  function renderChunkFilters(data) {
+    const sourceSelect = $("chunkSource");
+    const typeSelect = $("chunkType");
+    if (state.chunks.source && !data.sources.includes(state.chunks.source)) state.chunks.source = "";
+    if (state.chunks.type && !data.types.includes(state.chunks.type)) state.chunks.type = "";
+    sourceSelect.innerHTML = '<option value="">Все источники</option>' +
+      data.sources.map((value) => `<option value="${esc(value)}">${esc(value)}</option>`).join("");
+    typeSelect.innerHTML = '<option value="">Все типы</option>' +
+      data.types.map((value) => `<option value="${esc(value)}">${esc(value)}</option>`).join("");
+    sourceSelect.value = state.chunks.source;
+    typeSelect.value = state.chunks.type;
+  }
+
+  function chunkFlags(reasons) {
+    if (!reasons || !reasons.length) return '<span class="flag ok">ok</span>';
+    return reasons.map((reason) => `<span class="flag">${esc(FLAG_LABELS[reason] || reason)}</span>`).join("");
+  }
+
+  function chunkItemHtml(item) {
+    return `<div class="chunk-item ${state.chunks.selected === item.chunk_id ? "active" : ""}" data-id="${esc(item.chunk_id)}">
+      <div class="chunk-item-top">
+        <span class="chunk-item-id">${esc(item.chunk_id)}</span>
+        <span class="chunk-item-size">${fmt(item.char_count)} симв.</span>
+      </div>
+      <div class="chunk-source">${esc(item.source)}</div>
+      <div class="chunk-section">${esc(item.section || "—")}</div>
+      <div class="chunk-flags">${chunkFlags(item.reasons)}</div>
+    </div>`;
+  }
+
+  function renderChunkList() {
+    const data = state.chunks;
+    if (data.missing) {
+      $("chunkCount").textContent = "индекс не создан";
+      $("chunkList").innerHTML = '<div class="chunk-empty">Сначала постройте индексы.</div>';
+      $("chunkDetail").innerHTML = '<div class="chunk-empty">Нет данных.</div>';
+      return;
+    }
+    $("chunkCount").textContent = `${data.items.length} из ${fmt(data.total)}`;
+    if (!data.items.length) {
+      $("chunkList").innerHTML = '<div class="chunk-empty">Ничего не найдено.</div>';
+      $("chunkDetail").innerHTML = '<div class="chunk-empty">Измените фильтры.</div>';
+      return;
+    }
+    $("chunkList").innerHTML = data.items.map(chunkItemHtml).join("");
+  }
+
+  async function loadChunks() {
+    const chunks = state.chunks;
+    if (chunks.loading) return;
+    chunks.loading = true;
+    try {
+      const params = new URLSearchParams({
+        strategy: chunks.strategy,
+        source: chunks.source,
+        type: chunks.type,
+        q: chunks.q,
+        problems: chunks.problems ? "1" : "0",
+        limit: "120",
+        offset: "0"
+      });
+      const data = await api("/api/chunks?" + params.toString());
+      chunks.items = data.items || [];
+      chunks.total = data.total || 0;
+      chunks.missing = !!data.missing;
+      chunks.sources = data.sources || [];
+      chunks.types = data.types || [];
+      chunks.loaded = true;
+      renderChunkFilters(data);
+      renderChunkList();
+      if (chunks.items.length) {
+        const selected = chunks.items.find((item) => item.chunk_id === chunks.selected);
+        await selectChunk(selected || chunks.items[0]);
+      }
+    } catch (err) {
+      $("chunkCount").textContent = "ошибка";
+      $("chunkList").innerHTML = `<div class="chunk-empty">${esc(err.message)}</div>`;
+    } finally {
+      chunks.loading = false;
+    }
+  }
+
+  async function selectChunk(item) {
+    state.chunks.selected = item.chunk_id;
+    renderChunkList();
+    $("chunkDetail").innerHTML = '<div class="chunk-empty">Загрузка…</div>';
+    try {
+      const params = new URLSearchParams({ strategy: state.chunks.strategy, id: item.chunk_id });
+      const data = await api("/api/chunk?" + params.toString());
+      $("chunkDetail").innerHTML = `
+        <div class="detail-head"><h3>${esc(data.chunk_id)}</h3></div>
+        <div class="detail-flags">${chunkFlags(data.reasons)}</div>
+        <div class="detail-grid">
+          <div><span>source</span><b>${esc(data.source)}</b></div>
+          <div><span>section</span><b>${esc(data.section || "—")}</b></div>
+          <div><span>content_type</span><b>${esc(data.content_type)}</b></div>
+          <div><span>chunk_index</span><b>${fmt(data.chunk_index)}</b></div>
+          <div><span>символы</span><b>${fmt(data.char_count)}</b></div>
+          <div><span>токены</span><b>${fmt(data.token_count)}</b></div>
+          <div><span>char_start / char_end</span><b>${fmt(data.char_start)} / ${fmt(data.char_end)}</b></div>
+          <div><span>заголовок</span><b>${esc(data.title)}</b></div>
+        </div>
+        <pre class="detail-content">${esc(data.content)}</pre>`;
+    } catch (err) {
+      $("chunkDetail").innerHTML = `<div class="chunk-empty">${esc(err.message)}</div>`;
+    }
+  }
+
+  function renderTrace(source, label = "Ход выполнения") {
+    const trace = source?.trace || source || {};
+    const retrieval = trace.retrieval || {};
+    const after = retrieval.after || [];
+    const before = retrieval.before || [];
+    const dropped = retrieval.dropped || [];
+    const memory = trace.memoryAfter || trace.memory || {};
+    const citations = trace.citations || [];
+    if (!trace.originalQuestion && !retrieval.mode && !trace.request && !trace.memoryBefore) return "";
+    const memoryHtml = (value) => value && Object.keys(value).length
+      ? `<pre>${esc(JSON.stringify(value, null, 2))}</pre>` : "";
+    const chunks = (items) => items.map((chunk) => `<div class="trace-chunk">
+      <b>${esc(chunk.source)} · ${esc(chunk.section || "—")}</b>
+      <span>${esc(chunk.score ?? chunk.rerank_score ?? "—")}</span>
+      <p>${esc(String(chunk.content || "").slice(0, 260))}</p>
+    </div>`).join("");
+    return `<details class="trace-block">
+      <summary>${esc(label)}</summary>
+      <div class="trace-body">
+        <div class="trace-section"><b>Исходный вопрос</b><p>${esc(trace.originalQuestion || "")}</p></div>
+        <div class="trace-section"><b>Вопрос для поиска</b><p>${esc(trace.resolvedQuestion || trace.originalQuestion || "")}</p></div>
+        <div class="trace-section"><b>Память после</b>${memoryHtml(memory)}</div>
+        <div class="trace-section"><b>Поиск</b><p>${esc(retrieval.mode || "—")} · top-N ${retrieval.topN ?? "—"} → top-K ${retrieval.topK ?? "—"} · отброшено ${dropped.length}</p>
+          ${after.length ? chunks(after) : "<p>Нет чанков.</p>"}
+        </div>
+        ${before.length ? `<details class="trace-sub"><summary>Кандидаты до фильтра · ${before.length}</summary>${chunks(before)}</details>` : ""}
+        ${dropped.length ? `<details class="trace-sub"><summary>Отброшенные · ${dropped.length}</summary>${chunks(dropped)}</details>` : ""}
+        ${trace.request ? `<details class="trace-sub"><summary>Запрос к LLM</summary><pre>${esc(prettyJSON(trace.request))}</pre><pre>${esc(prettyJSON(trace.response))}</pre></details>` : ""}
+        ${citations.length ? `<div class="trace-section"><b>Цитаты</b>${citations.map((citation) => `<div class="trace-citation ${citation.verified ? "ok" : "bad"}">${citation.verified ? "OK" : "UNVERIFIED"} · ${esc(citation.source)} · ${esc(citation.section)}<p>${esc(citation.quote)}</p></div>`).join("")}</div>` : ""}
+      </div>
+    </details>`;
+  }
+
+  function renderChat() {
+    const log = $("chatLog");
+    if (!state.chatTurns.length) {
+      log.innerHTML = `<div class="chat-empty">
+        <strong>Задайте вопрос по документам</strong>
+        Например: «Как Day 20 маршрутизирует вызовы MCP?» или «Что такое RAG?».
+      </div>`;
+      return;
+    }
+    log.innerHTML = state.chatTurns.map((turn) => {
+      const parts = [`<div class="chat-user"><div>${esc(turn.user)}</div></div>`];
+      if (turn.pending) {
+        parts.push('<div class="chat-assistant pending">Ищу по индексу и формулирую ответ…</div>');
+      } else if (turn.error) {
+        parts.push(`<div class="chat-assistant error">${esc(turn.error)}</div>`);
+      } else if (turn.response) {
+        const response = turn.response;
+        parts.push(renderTrace(response));
+        if (response.originalQuestion) {
+          parts.push(`<details class="chat-trace">
+            <summary>Восстановление вопроса</summary>
+            <pre>${esc(`Исходная фраза: ${response.originalQuestion}\nВопрос для поиска: ${response.resolvedQuestion || response.originalQuestion}`)}</pre>
+          </details>`);
+        }
+        if (response.request) {
+          parts.push(`<details class="chat-trace">
+            <summary>Запрос к LLM · ${response.mode === "rag" ? "RAG" : "без RAG"}</summary>
+            <pre>${esc(prettyJSON(response.request))}\n\n── ответ LLM ──\n${esc(prettyJSON(response.response))}</pre>
+          </details>`);
+        }
+        if (response.insufficient) {
+          parts.push('<div class="chat-assistant error">Ответ заблокирован: недостаточно подтверждённого контекста.</div>');
+        }
+        parts.push(`<div class="chat-assistant">${esc(response.answer)}</div>`);
+        const citations = response.citations || [];
+        if (citations.length) {
+          parts.push(`<details class="chat-sources" open>
+            <summary>Цитаты и источники · ${citations.length}</summary>
+            ${citations.map((citation) => `<div class="source-item">
+              <b>${citation.verified ? "OK" : "WARN"} ${esc(citation.source)} · ${esc(citation.section)} · ${esc(citation.chunk_id)}</b>
+              <p>«${esc(citation.quote)}»</p>
+              ${citation.verified ? "" : `<p style="color:var(--red)">${esc(citation.reason || "не подтверждено")}</p>`}
+            </div>`).join("")}
+          </details>`);
+        }
+        if (response.retrieval) {
+          parts.push(`<details class="chat-trace">
+            <summary>Поиск · ${esc(response.retrieval.mode)} · ${response.retrieval.topN} → ${response.retrieval.topK}</summary>
+            <pre>${esc(`Оригинал: ${response.retrieval.originalQuery}\nПоисковый запрос: ${response.retrieval.searchQuery}\nПорог: ${response.retrieval.threshold}\nПосле фильтра: ${response.retrieval.topK}\nОтброшено: ${(response.retrieval.dropped || []).length}`)}</pre>
+          </details>`);
+        }
+        const sources = response.retrieved || [];
+        if (sources.length) {
+          parts.push(`<details class="chat-sources">
+            <summary>Найденные чанки · ${sources.length}</summary>
+            ${sources.map((source) => `<div class="source-item">
+              <b>[${source.score.toFixed(3)}] ${esc(source.source)} · ${esc(source.section)}</b>
+              <p>${esc(String(source.content).slice(0, 260))}</p>
+            </div>`).join("")}
+          </details>`);
+        }
+      }
+      return `<div class="chat-turn">${parts.join("")}</div>`;
+    }).join("");
+    log.scrollTop = log.scrollHeight;
+  }
+
+  async function sendChat(event) {
+    event.preventDefault();
+    if (state.chatBusy) return;
+    const input = $("chatInput");
+    const message = input.value.trim();
+    if (!message) return;
+    const turn = { user: message, pending: true };
+    state.chatTurns.push(turn);
+    state.chatBusy = true;
+    $("chatSend").disabled = true;
+    input.value = "";
+    renderChat();
+    try {
+      const response = await api("/api/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          message,
+          strategy: $("chatStrategy").value,
+          mode: $("chatMode").value,
+          topK: Number($("chatTopK").value),
+        })
+      });
+      turn.pending = false;
+      turn.response = response;
+      await loadState();
+    } catch (err) {
+      turn.pending = false;
+      turn.error = err.message;
+    } finally {
+      state.chatBusy = false;
+      $("chatSend").disabled = false;
+      renderChat();
+      input.focus();
+    }
+  }
+
+  async function clearChat() {
+    try {
+      await api("/api/conversation/reset", { method: "POST" });
+      state.chatTurns = [];
+      await loadState();
+    } catch (err) {
+      showError(err.message);
+    }
+  }
+
+  function evalSummaryCards(summary) {
+    if (!summary || !summary.questions) {
+      $("evalSummary").innerHTML = '<div class="index-meta">Оценка ещё не запускалась.</div>';
+      return;
+    }
+    const errors = (summary.retrievalMisses || 0) + (summary.generationMisses || 0);
+    $("evalSummary").innerHTML = `
+      <div class="summary-card">
+        <b>С RAG</b>
+        <div class="big">${summary.ragCorrect}/${summary.questions}</div>
+        <span>верных ответов</span>
+      </div>
+      <div class="summary-card">
+        <b>Без RAG</b>
+        <div class="big">${summary.noRagCorrect}/${summary.questions}</div>
+        <span>верных ответов</span>
+      </div>
+      <div class="summary-card delta">
+        <b>Ошибки</b>
+        <div class="big">${errors}</div>
+        <span>${summary.retrievalMisses || 0} поиск · ${summary.generationMisses || 0} генерация</span>
+      </div>`;
+  }
+
+  function renderEvaluation() {
+    const data = state.evaluation || {};
+    const summary = data.summary || {};
+    const rows = data.questions || [];
+    evalSummaryCards(summary);
+    $("evalStatus").textContent = summary.questions
+      ? `top-${data.topK || 5} · ${summary.questions} вопросов · ошибок: ${(summary.retrievalMisses || 0) + (summary.generationMisses || 0)}`
+      : "Оценка ещё не запускалась.";
+    if (!rows.length) {
+      $("evalTable").querySelector("tbody").innerHTML = '<tr><td colspan="7"><div class="chunk-empty">Нажмите «Запустить оценку».</div></td></tr>';
+      $("evalDetail").innerHTML = '<div class="chunk-empty">Выберите вопрос в таблице.</div>';
+      return;
+    }
+    $("evalTable").querySelector("tbody").innerHTML = rows.map((row, index) => `
+      <tr data-index="${index}" class="${state.evalOpen === index ? "active" : ""}">
+        <td>${index + 1}</td>
+        <td class="qcell">${esc(row.question)}</td>
+        <td><code>${esc(row.expected_source)}</code></td>
+        <td class="${row.retrieval.hit ? "yes" : "no"}">${row.retrieval.hit ? "hit" : "miss"}</td>
+        <td class="${row.rag.correct ? "yes" : "no"}">${row.rag.correct ? "yes" : "no"}</td>
+        <td class="${row.noRag.correct ? "yes" : "no"}">${row.noRag.correct ? "yes" : "no"}</td>
+        <td class="${row.errorType === "correct" ? "yes" : "no"}">${esc(row.errorType)}</td>
+      </tr>`).join("");
+    $("evalTable").querySelectorAll("tbody tr").forEach((row) => {
+      row.addEventListener("click", () => {
+        state.evalOpen = Number(row.dataset.index);
+        renderEvaluation();
+      });
+    });
+    if (state.evalOpen == null || !rows[state.evalOpen]) state.evalOpen = 0;
+    renderEvalDetail(rows[state.evalOpen], state.evalOpen);
+  }
+
+  function renderEvalDetail(row, index) {
+    if (!row) return;
+    const retrieved = row.rag.retrieved || row.retrieval.top || [];
+    const sources = retrieved.map((source) => {
+      const hit = source.source === row.expected_source;
+      return `<div class="eval-source ${hit ? "hit" : ""}">
+        <b>[${Number(source.score || 0).toFixed(3)}] ${esc(source.source)} · ${esc(source.section || "—")} ${hit ? "· ожидаемый источник" : ""}</b>
+        <p>${esc(String(source.content || "").slice(0, 520))}</p>
+      </div>`;
+    }).join("");
+    const trace = (request, response) => {
+      if (!request) return "";
+      return `<details class="eval-trace">
+        <summary>Запрос к LLM</summary>
+        <pre>${esc(prettyJSON(request))}\n\n── ответ LLM ──\n${esc(prettyJSON(response))}</pre>
+      </details>`;
+    };
+    $("evalDetail").innerHTML = `
+      <div class="eval-block">
+        <h4>${index + 1}. ${esc(row.question)}</h4>
+        <div class="eval-meta">
+          <span>source: ${esc(row.expected_source)}</span>
+          <span>${row.retrieval.hit ? "retrieval hit" : "retrieval miss"}</span>
+          <span>${esc(row.errorType)}</span>
+        </div>
+        <p><b>Ожидание:</b> ${esc(row.expected_answer)}</p>
+        <p><b>Ключевые факты:</b> ${esc((row.expected_facts || []).join(", "))}</p>
+      </div>
+      <div class="eval-block">
+        <h4>Поиск · top-${state.evaluation.topK || 5}</h4>
+        ${sources || '<div class="chunk-empty">Ничего не найдено.</div>'}
+      </div>
+      <div class="eval-block">
+        <h4>Ответ с RAG · ${row.rag.correct ? "верно" : "неверно"}</h4>
+        <div class="eval-answer rag">${esc(row.rag.answer)}</div>
+        <div class="eval-meta">
+          <span>rubric: ${row.rag.rubric ? "yes" : "no"}</span>
+          <span>judge: ${row.rag.judge == null ? "—" : (row.rag.judge ? "yes" : "no")}</span>
+          <span>${esc(row.rag.judgeReason || "")}</span>
+        </div>
+        ${trace(row.rag.request, row.rag.response)}
+      </div>
+      <div class="eval-block">
+        <h4>Ответ без RAG · ${row.noRag.correct ? "верно" : "неверно"}</h4>
+        <div class="eval-answer plain">${esc(row.noRag.answer)}</div>
+        <div class="eval-meta">
+          <span>rubric: ${row.noRag.rubric ? "yes" : "no"}</span>
+          <span>judge: ${row.noRag.judge == null ? "—" : (row.noRag.judge ? "yes" : "no")}</span>
+          <span>${esc(row.noRag.judgeReason || "")}</span>
+        </div>
+        ${trace(row.noRag.request, row.noRag.response)}
+      </div>`;
+  }
+
+  async function loadEvaluation() {
+    try {
+      state.evaluation = await api("/api/evaluation");
+      renderEvaluation();
+      if (state.evaluation?.summary?.questions == null) {
+        $("evalDetail").innerHTML = '<div class="chunk-empty">Сначала запустите оценку.</div>';
+      }
+    } catch (err) {
+      $("evalStatus").textContent = "Ошибка загрузки оценки";
+      $("evalDetail").innerHTML = `<div class="chunk-empty">${esc(err.message)}</div>`;
+    }
+  }
+
+  async function startEvaluation() {
+    $("runEval").disabled = true;
+    $("evalSpinner").hidden = false;
+    $("evalStatus").textContent = "Запуск оценки…";
+    $("evalLog").textContent = "Запуск оценки top-5...\n";
+    try {
+      await api("/api/evaluate", { method: "POST" });
+      startEvalPolling();
+    } catch (err) {
+      $("evalLog").textContent = "Ошибка: " + err.message;
+      $("runEval").disabled = false;
+      $("evalSpinner").hidden = true;
+    }
+  }
+
+  function startEvalPolling() {
+    if (state.evalPolling) return;
+    state.evalPolling = setInterval(pollEvaluation, 1000);
+    pollEvaluation();
+  }
+
+  async function pollEvaluation() {
+    try {
+      const status = await api("/api/evaluate");
+      $("evalSpinner").hidden = !status.running;
+      $("runEval").disabled = !!status.running;
+      $("evalStatus").textContent = status.running ? "Идёт оценка…" : (status.exitCode === 0 ? "Оценка завершена" : "Оценка остановлена");
+      if (status.logs) {
+        $("evalLog").textContent = status.logs;
+        $("evalLog").scrollTop = $("evalLog").scrollHeight;
+      }
+      if (!status.running) {
+        clearInterval(state.evalPolling);
+        state.evalPolling = null;
+        await loadEvaluation();
+      }
+    } catch (err) {
+      $("evalStatus").textContent = "Ошибка статуса оценки";
+    }
+  }
+
+  function renderComparison() {
+    const data = state.comparison || {};
+    const meta = data.meta || {};
+    const summary = data.summary || {};
+    const rows = data.questions || [];
+    const modes = meta.modes || ["vector", "vector_rerank", "hybrid", "rewrite_hybrid_rerank"];
+    const strategies = meta.strategies || ["fixed", "structural"];
+    if (!state.compareMode || !modes.includes(state.compareMode)) state.compareMode = modes[0];
+    if (!state.compareStrategy || !strategies.includes(state.compareStrategy)) state.compareStrategy = strategies[0];
+    $("compareMode").innerHTML = modes.map((mode) => `<option value="${esc(mode)}">${esc(mode)}</option>`).join("");
+    $("compareStrategy").innerHTML = strategies.map((strategy) => `<option value="${esc(strategy)}">${esc(strategy)}</option>`).join("");
+    $("compareMode").value = state.compareMode;
+    $("compareStrategy").value = state.compareStrategy;
+    $("compareStatus").textContent = rows.length
+      ? `top-${meta.topN} → top-${meta.topK}, порог ${meta.threshold}`
+      : "Сравнение ещё не запускалось.";
+    $("compareMeta").textContent = rows.length ? "нажмите на вариант или вопрос" : "";
+
+    const summaryRows = [];
+    for (const mode of modes) {
+      for (const strategy of strategies) {
+        const entry = summary[mode]?.[strategy];
+        if (!entry) continue;
+        const active = mode === state.compareMode && strategy === state.compareStrategy;
+        summaryRows.push(`<tr data-mode="${esc(mode)}" data-strategy="${esc(strategy)}" class="${active ? "active" : ""}">
+          <td>${esc(mode)}</td><td>${esc(strategy)}</td><td class="${entry.hits >= 7 ? "yes" : "no"}">${entry.hits}/10</td>
+          <td>${entry.misses}</td><td>${entry.junk}</td><td>${(entry.junkRate * 100).toFixed(0)}%</td><td>${entry.avgAfter}</td>
+        </tr>`);
+      }
+    }
+    $("compareSummary").querySelector("tbody").innerHTML = summaryRows.join("") || '<tr><td colspan="7"><div class="chunk-empty">Нет данных.</div></td></tr>';
+    $("compareSummary").querySelectorAll("tbody tr").forEach((row) => {
+      row.addEventListener("click", () => {
+        if (!row.dataset.mode) return;
+        state.compareMode = row.dataset.mode;
+        state.compareStrategy = row.dataset.strategy;
+        state.compareOpen = 0;
+        renderComparison();
+      });
+    });
+
+    if (!rows.length) {
+      $("compareQuestions").querySelector("tbody").innerHTML = '<tr><td colspan="5"><div class="chunk-empty">Нажмите «Запустить сравнение».</div></td></tr>';
+      $("compareDetail").innerHTML = '<div class="chunk-empty">Выберите вариант и вопрос.</div>';
+      return;
+    }
+    const questionRows = rows.map((row, index) => {
+      const entry = row.results?.[state.compareMode]?.[state.compareStrategy];
+      if (!entry) return "";
+      return `<tr data-index="${index}" class="${state.compareOpen === index ? "active" : ""}">
+        <td>${index + 1}</td><td class="qcell">${esc(row.question)}</td>
+        <td class="${entry.hit ? "yes" : "no"}">${entry.hit ? "hit" : "miss"}</td>
+        <td>${entry.junk}</td><td>${entry.topN} → ${entry.afterCount}</td>
+      </tr>`;
+    }).join("");
+    $("compareQuestions").querySelector("tbody").innerHTML = questionRows;
+    $("compareQuestions").querySelectorAll("tbody tr").forEach((row) => {
+      row.addEventListener("click", () => {
+        state.compareOpen = Number(row.dataset.index);
+        renderComparison();
+      });
+    });
+    if (!rows[state.compareOpen]) state.compareOpen = 0;
+    renderCompareDetail(rows[state.compareOpen], state.compareOpen);
+  }
+
+  function renderCompareDetail(row, index) {
+    const entry = row?.results?.[state.compareMode]?.[state.compareStrategy];
+    if (!entry) return;
+    const chunks = entry.after || [];
+    const before = entry.before || [];
+    const dropped = entry.dropped || [];
+    const chunkHtml = (items, expectedSource) => items.map((chunk) => {
+      const hit = chunk.source === expectedSource;
+      return `<div class="eval-source ${hit ? "hit" : ""}">
+        <b>[${Number(chunk.rerank_score ?? chunk.score ?? 0).toFixed(3)}] ${esc(chunk.source)} · ${esc(chunk.section || "—")} ${hit ? "· ожидаемый источник" : ""}</b>
+        <p>${esc(String(chunk.content || "").slice(0, 520))}</p>
+      </div>`;
+    }).join("");
+    $("compareDetail").innerHTML = `
+      <div class="eval-block">
+        <h4>${index + 1}. ${esc(row.question)}</h4>
+        <div class="eval-meta">
+          <span>mode: ${esc(state.compareMode)}</span><span>index: ${esc(state.compareStrategy)}</span>
+          <span>hit: ${entry.hit ? "yes" : "no"}</span><span>junk: ${entry.junk}</span>
+        </div>
+        <p><b>Ожидаемый источник:</b> ${esc(row.expected_source)}</p>
+        <p><b>Поисковый запрос:</b> ${esc(entry.searchQuery)}</p>
+        ${entry.rewrite ? `<p><b>Rewrite fallback:</b> ${entry.rewrite.fallback ? "yes" : "no"}</p>` : ""}
+      </div>
+      <div class="eval-block"><h4>После фильтра · ${chunks.length}</h4>
+        ${chunkHtml(chunks, row.expected_source) || '<div class="chunk-empty">После фильтра пусто.</div>'}
+      </div>
+      <div class="eval-block"><h4>До фильтра · ${before.length}</h4>
+        ${chunkHtml(before, row.expected_source)}
+      </div>
+      <div class="eval-block"><h4>Отброшено · ${dropped.length}</h4>
+        ${chunkHtml(dropped, row.expected_source) || '<div class="chunk-empty">Ничего не отброшено.</div>'}
+      </div>`;
+  }
+
+  async function loadComparison() {
+    try {
+      state.comparison = await api("/api/comparison23");
+      renderComparison();
+    } catch (err) {
+      $("compareStatus").textContent = "Ошибка загрузки сравнения";
+      $("compareDetail").innerHTML = `<div class="chunk-empty">${esc(err.message)}</div>`;
+    }
+  }
+
+  async function startComparison() {
+    $("runCompare").disabled = true;
+    $("compareSpinner").hidden = false;
+    $("compareStatus").textContent = "Запуск сравнения…";
+    $("compareLog").textContent = "Запуск сравнения поиска...\n";
+    try {
+      await api("/api/compare23", { method: "POST" });
+      startComparePolling();
+    } catch (err) {
+      $("compareLog").textContent = "Ошибка: " + err.message;
+      $("runCompare").disabled = false;
+      $("citeLog").textContent = "Лог проверки появится здесь.";
+      $("scenarioLog").textContent = "Лог сценариев появится здесь.";
+      $("compareSpinner").hidden = true;
+    }
+  }
+
+  function startComparePolling() {
+    if (state.comparePolling) return;
+    state.comparePolling = setInterval(pollComparison, 1000);
+    pollComparison();
+  }
+
+  async function pollComparison() {
+    try {
+      const status = await api("/api/compare23");
+      $("compareSpinner").hidden = !status.running;
+      $("runCompare").disabled = !!status.running;
+      $("compareStatus").textContent = status.running ? "Идёт сравнение…" : (status.exitCode === 0 ? "Сравнение завершено" : "Сравнение остановлено");
+      if (status.logs) {
+        $("compareLog").textContent = status.logs;
+        $("compareLog").scrollTop = $("compareLog").scrollHeight;
+      }
+      if (!status.running) {
+        clearInterval(state.comparePolling);
+        state.comparePolling = null;
+        await loadComparison();
+      }
+    } catch (err) {
+      $("compareStatus").textContent = "Ошибка статуса сравнения";
+    }
+  }
+
+  function renderCitations() {
+    const data = state.citations || {};
+    const summary = data.summary || {};
+    const rows = data.questions || [];
+    if (!rows.length) {
+      $("citeSummary").innerHTML = '<div class="index-meta">Проверка ещё не запускалась.</div>';
+      $("citeTable").querySelector("tbody").innerHTML = '<tr><td colspan="8"><div class="chunk-empty">Нажмите «Запустить проверку».</div></td></tr>';
+      $("citeDetail").innerHTML = '<div class="chunk-empty">Выберите вопрос.</div>';
+      return;
+    }
+    $("citeSummary").innerHTML = `
+      <div class="summary-card"><b>Источники</b><div class="big">${summary.normalWithSources}/${summary.normal}</div><span>ответов с источниками</span></div>
+      <div class="summary-card"><b>Цитаты</b><div class="big">${summary.verifiedQuotes}/${summary.totalQuotes}</div><span>подтверждены дословно</span></div>
+      <div class="summary-card delta"><b>Ловушки</b><div class="big">${summary.trapsRefused}/${summary.traps}</div><span>корректных отказов</span></div>`;
+    $("citeTable").querySelector("tbody").innerHTML = rows.map((row, index) => {
+      const trap = !row.answerable;
+      const status = trap ? (row.refused ? "refused" : "hallucinated") : (row.insufficient ? "insufficient" : "ok");
+      return `<tr data-index="${index}" class="${state.citeOpen === index ? "active" : ""}">
+        <td>${index + 1}</td><td class="qcell">${esc(row.question)}</td>
+        <td>${trap ? "trap" : "normal"}</td>
+        <td class="${row.hasSources ? "yes" : "no"}">${row.hasSources ? "yes" : "no"}</td>
+        <td class="${row.hasQuotes ? "yes" : "no"}">${row.hasQuotes ? "yes" : "no"}</td>
+        <td>${row.verifiedCitations || 0}/${(row.quotes || []).length}</td>
+        <td class="${(row.insufficient || row.refused) ? "yes" : "no"}">${(row.insufficient || row.refused) ? "да" : "нет"}</td>
+        <td class="${status === "ok" || status === "refused" ? "yes" : "no"}">${status}</td>
+      </tr>`;
+    }).join("");
+    $("citeTable").querySelectorAll("tbody tr").forEach((row) => {
+      row.addEventListener("click", () => { state.citeOpen = Number(row.dataset.index); renderCitations(); });
+    });
+    if (!rows[state.citeOpen]) state.citeOpen = 0;
+    const row = rows[state.citeOpen];
+    const citations = (row.citations || []).map((citation) => `<div class="eval-source ${citation.verified ? "hit" : ""}">
+      <b>${citation.verified ? "OK" : "UNVERIFIED"} ${esc(citation.source)} · ${esc(citation.section)} · ${esc(citation.chunk_id)}</b>
+      <p>${esc(citation.quote)}</p>
+      ${citation.verified ? "" : `<p style="color:var(--red)">${esc(citation.reason || "")}</p>`}
+    </div>`).join("");
+    $("citeDetail").innerHTML = `<div class="eval-block"><h4>${state.citeOpen + 1}. ${esc(row.question)}</h4>
+      <p><b>Ответ:</b> ${esc(row.answer)}</p>
+      <div class="eval-meta"><span>${row.answerable ? "normal" : "trap"}</span><span>${row.insufficient ? "insufficient" : "answered"}</span><span>verified: ${row.verifiedCitations || 0}/${(row.quotes || []).length}</span></div>
+      ${row.judgeReason ? `<p><b>Смысл:</b> ${esc(row.judgeReason)}</p>` : ""}
+      ${citations || '<div class="chunk-empty">Цитат нет.</div>'}
+    </div>`;
+  }
+
+  async function loadCitations() {
+    try { state.citations = await api("/api/evaluation24"); renderCitations(); }
+    catch (err) { $("citeDetail").innerHTML = `<div class="chunk-empty">${esc(err.message)}</div>`; }
+  }
+  async function startCitations() {
+    $("runCitations").disabled = true; $("citeSpinner").hidden = false;
+    $("citeStatus").textContent = "Запуск проверки…"; $("citeLog").textContent = "Запуск проверки цитат...\n";
+    try { await api("/api/citations24", { method: "POST" }); startCitePolling(); }
+    catch (err) { $("citeLog").textContent = "Ошибка: " + err.message; $("runCitations").disabled = false; $("citeSpinner").hidden = true; }
+      $("scenarioLog").textContent = "Лог сценариев появится здесь.";
+      $("scenarioSpinner").hidden = true;
+      $("runScenarios").disabled = false;
+  }
+  function startCitePolling() { if (state.citePolling) return; state.citePolling = setInterval(pollCitations, 1000); pollCitations(); }
+  async function pollCitations() {
+    try {
+      const status = await api("/api/citations24");
+      $("citeSpinner").hidden = !status.running; $("runCitations").disabled = !!status.running;
+      $("citeStatus").textContent = status.running ? "Идёт проверка…" : (status.exitCode === 0 ? "Проверка завершена" : "Проверка остановлена");
+      if (status.logs) { $("citeLog").textContent = status.logs; $("citeLog").scrollTop = $("citeLog").scrollHeight; }
+      if (!status.running) { clearInterval(state.citePolling); state.citePolling = null; await loadCitations(); }
+    } catch (err) { $("citeStatus").textContent = "Ошибка статуса проверки"; }
+  }
+
+  function scenarioVerdict(message) {
+    if (!message.expectedSource) {
+      return '<div class="scenario-verdict neutral"><b>Без проверки hit</b><span>Реплика без эталонного чанка, для увеличения контекста.</span></div>';
+    }
+    if (message.insufficient) {
+      return '<div class="scenario-verdict miss"><b>Отказ</b><span>Контекст слабый или ответ не подтверждён цитатами.</span></div>';
+    }
+    if (message.resolvedHit && message.originalHit) {
+      return '<div class="scenario-verdict hit"><b>Hit</b><span>Нужный чанк найден и по исходной фразе, и после восстановления.</span></div>';
+    }
+    if (message.resolvedHit) {
+      return '<div class="scenario-verdict hit"><b>Помогло восстановление</b><span>Исходная фраза промахнулась, полный вопрос нашёл нужный чанк.</span></div>';
+    }
+    return '<div class="scenario-verdict miss"><b>Miss</b><span>Нужный чанк не найден даже после восстановления вопроса.</span></div>';
+  }
+
+  function renderScenarios() {
+    const data = state.scenarios || {};
+    const summary = data.summary || {};
+    const scenarios = data.scenarios || [];
+    if (!scenarios.length) {
+      $("scenarioSummary").innerHTML = '<div class="index-meta">Сценарии ещё не запускались.</div>';
+      $("scenarioMemory").innerHTML = '<div class="index-meta">Память сценариев появится после запуска.</div>';
+      $("scenarioTable").querySelector("tbody").innerHTML = '<tr><td colspan="6"><div class="chunk-empty">Нажмите «Запустить сценарии».</div></td></tr>';
+      $("scenarioDetail").innerHTML = '<div class="chunk-empty">Результатов пока нет.</div>';
+      renderMemory();
+      return;
+    }
+    $("scenarioSummary").innerHTML = `
+      <div class="summary-card"><b>Original</b><div class="big">${summary.originalHits}/${summary.incompleteQuestions}</div><span>hit по исходной фразе</span></div>
+      <div class="summary-card"><b>Resolved</b><div class="big">${summary.resolvedHits}/${summary.incompleteQuestions}</div><span>hit после восстановления</span></div>
+      <div class="summary-card delta"><b>Цель</b><div class="big">${summary.goalsKept}/${summary.scenarios}</div><span>сценариев сохранили цель</span></div>`;
+    $("scenarioMemory").innerHTML = scenarios.map((scenario) => {
+      const memory = scenario.memory || {};
+      const constraints = (memory.constraints || []).map((item) => `<li>${esc(item)}</li>`).join("");
+      const clarified = (memory.clarified || []).map((item) => `<li>${esc(item)}</li>`).join("");
+      return `<div class="scenario-memory-card">
+        <b>${esc(scenario.id)}</b>
+        <div class="memory-goal">${esc(memory.goal || "Цель не определена.")}</div>
+        ${constraints ? `<div class="memory-section"><b>Ограничения</b><ul>${constraints}</ul></div>` : ""}
+        ${clarified ? `<div class="memory-section"><b>Уточнено</b><ul>${clarified}</ul></div>` : ""}
+      </div>`;
+    }).join("");
+    $("scenarioTable").querySelector("tbody").innerHTML = scenarios.map((scenario, index) => {
+      const marked = (scenario.messages || []).filter((m) => m.expectedSource);
+      return `<tr data-index="${index}" class="${state.scenarioOpen === index ? "active" : ""}"><td><b>${esc(scenario.title || scenario.id)}</b><br><small>Цель: ${esc(scenario.goal)}</small></td><td>${(scenario.messages || []).length}</td>
+        <td>${marked.length}</td><td>${marked.filter((m) => m.originalHit).length}/${marked.length}</td>
+        <td>${marked.filter((m) => m.resolvedHit).length}/${marked.length}</td>
+        <td>${scenario.memory?.goal ? "yes" : "no"}</td></tr>`;
+    }).join("");
+    $("scenarioTable").querySelectorAll("tbody tr").forEach((row) => {
+      row.addEventListener("click", () => {
+        state.scenarioOpen = Number(row.dataset.index);
+        renderScenarios();
+      });
+    });
+    if (!scenarios[state.scenarioOpen]) state.scenarioOpen = 0;
+    const scenario = scenarios[state.scenarioOpen];
+    $("scenarioDetail").innerHTML = `<div class="eval-block"><h4>${esc(scenario.title || scenario.id)}. Цель: ${esc(scenario.goal)}</h4>
+      <p><b>Цель:</b> ${esc(scenario.goal)}</p>
+      ${(scenario.messages || []).map((m) => `<div class="eval-source ${m.expectedSource ? (m.resolvedHit ? "hit" : "miss") : "neutral"}">
+        <div class="scenario-line"><b>Вопрос:</b> ${esc(m.text)} ${m.expectedSource ? `· ${m.originalHit ? "orig hit" : "orig miss"} → ${m.resolvedHit ? "resolved hit" : "resolved miss"}` : ""}</div>
+        <div class="scenario-line"><b>Переформулированный запрос:</b> ${esc(m.resolved || "—")}</div>
+        <div class="scenario-line answer"><b>Ответ LLM:</b> ${esc(m.answer || "Нет ответа.")}</div>
+        ${scenarioVerdict(m)}
+        ${renderTrace(m)}
+      </div>`).join("")}
+    </div>`;
+    renderMemory();
+  }
+
+  async function loadScenarios() {
+    try { state.scenarios = await api("/api/scenarios25/result"); renderScenarios(); }
+    catch (err) { $("scenarioDetail").innerHTML = `<div class="chunk-empty">${esc(err.message)}</div>`; }
+  }
+  async function startScenarios() {
+    $("runScenarios").disabled = true; $("scenarioSpinner").hidden = false;
+    $("scenarioStatus").textContent = "Запуск сценариев…"; $("scenarioLog").textContent = "Запуск сценариев...\n";
+    try { await api("/api/scenarios25", { method: "POST" }); startScenarioPolling(); }
+    catch (err) { $("scenarioLog").textContent = "Ошибка: " + err.message; $("runScenarios").disabled = false; $("scenarioSpinner").hidden = true; }
+  }
+  function startScenarioPolling() { if (state.scenarioPolling) return; state.scenarioPolling = setInterval(pollScenarios, 1200); pollScenarios(); }
+  async function pollScenarios() {
+    try {
+      const status = await api("/api/scenarios25");
+      $("scenarioSpinner").hidden = !status.running; $("runScenarios").disabled = !!status.running;
+      $("scenarioStatus").textContent = status.running ? "Идут сценарии…" : (status.exitCode === 0 ? "Сценарии завершены" : "Сценарии остановлены");
+      if (status.logs) { $("scenarioLog").textContent = status.logs; $("scenarioLog").scrollTop = $("scenarioLog").scrollHeight; }
+      if (!status.running) { clearInterval(state.scenarioPolling); state.scenarioPolling = null; await loadScenarios(); }
+    } catch (err) { $("scenarioStatus").textContent = "Ошибка статуса сценариев"; }
+  }
+
+  function renderBuild(build) {
+    $("buildBtn").disabled = !!build.running;
+    $("resetBtn").disabled = !!build.running;
+    $("spinner").hidden = !build.running;
+    $("statusText").textContent = build.running ? "идёт индексация" : (build.exitCode === 0 ? "сборка завершена" : "готово к сборке");
+    const meta = [];
+    if (build.running && build.elapsedSeconds != null) meta.push(build.elapsedSeconds + " с");
+    if (!build.running && build.exitCode != null) meta.push("код выхода: " + build.exitCode);
+    $("buildMeta").textContent = meta.join(" · ");
+    if (build.logs) {
+      const log = $("buildLog");
+      log.textContent = build.logs;
+      log.scrollTop = log.scrollHeight;
+    } else if (!build.running) {
+      $("buildLog").textContent = "Лог сборки появится здесь.";
+    }
+  }
+
+  async function loadState() {
+    state.data = await api("/api/state");
+    state.build = state.data.build || {};
+    state.chatTurns = (state.data.turns || []).map((turn) => ({
+      user: turn.user,
+      response: {
+        answer: turn.answer,
+        citations: turn.citations || [],
+        insufficient: turn.insufficient,
+        originalQuestion: turn.originalQuestion,
+        resolvedQuestion: turn.resolvedQuestion
+      }
+    }));
+    render();
+    if (state.build.running) startPolling();
+    if (state.data.evaluationRun?.running) startEvalPolling();
+    if (state.data.compareRun?.running) startComparePolling();
+    if (state.data.citeRun?.running) startCitePolling();
+    if (state.data.scenarioRun?.running) startScenarioPolling();
+    const reports = state.data.reports || {};
+    if (reports[state.currentReport]) {
+      await loadReport(state.currentReport);
+    } else {
+      $("reportView").textContent = "Отчётов пока нет. Постройте индексы.";
+    }
+  }
+
+  async function loadReport(name) {
+    state.currentReport = name;
+    document.querySelectorAll(".tab").forEach((tab) => {
+      tab.classList.toggle("active", tab.dataset.report === name);
+    });
+    try {
+      const data = await api("/api/report?name=" + encodeURIComponent(name));
+      $("reportView").innerHTML = data.html || "<pre></pre>";
+    } catch (err) {
+      $("reportView").textContent = err.message;
+    }
+  }
+
+  async function clearChats() {
+    if (!confirm("Очистить историю поиска, память и результаты сценариев? Индексы останутся.")) return;
+    try {
+      await api("/api/clear-chats", { method: "POST" });
+      state.chatTurns = [];
+      state.scenarios = null;
+      state.scenarioOpen = 0;
+      $("chatInput").value = "";
+      $("chatSend").disabled = false;
+      $("scenarioLog").textContent = "Лог сценариев появится здесь.";
+      $("scenarioSpinner").hidden = true;
+      $("runScenarios").disabled = false;
+      renderChat();
+      renderScenarios();
+      await loadState();
+    } catch (err) {
+      showError(err.message);
+    }
+  }
+
+  async function resetAll() {
+    if (!confirm("Удалить индексы и отчёты? Корпус и настройки останутся.")) return;
+    try {
+      await api("/api/reset", { method: "POST" });
+      state.currentReport = "comparison.md";
+      state.chunks.loaded = false;
+      state.chunks.items = [];
+      state.chunks.total = 0;
+      state.chunks.selected = null;
+      state.chatTurns = [];
+      state.chatBusy = false;
+      state.evaluation = null;
+      state.evalOpen = null;
+      state.comparison = null;
+      state.compareOpen = 0;
+      state.citations = null;
+      state.citeOpen = 0;
+      state.scenarios = null;
+      state.scenarioOpen = 0;
+      $("chatInput").value = "";
+      $("chatSend").disabled = false;
+      $("evalLog").textContent = "Лог оценки появится здесь.";
+      $("evalSpinner").hidden = true;
+      $("runEval").disabled = false;
+      $("compareLog").textContent = "Лог сравнения появится здесь.";
+      $("compareSpinner").hidden = true;
+      $("runCompare").disabled = false;
+      $("citeLog").textContent = "Лог проверки появится здесь.";
+      $("citeSpinner").hidden = true;
+      $("runCitations").disabled = false;
+      $("scenarioLog").textContent = "Лог сценариев появится здесь.";
+      $("scenarioSpinner").hidden = true;
+      $("runScenarios").disabled = false;
+      $("buildLog").textContent = "Лог сборки появится здесь.";
+      $("reportView").textContent = "Отчётов пока нет. Постройте индексы.";
+      $("reportSummary").innerHTML = "";
+      renderChat();
+      renderEvaluation();
+      renderComparison();
+      renderCitations();
+      renderScenarios();
+      await loadState();
+      if (state.view === "chunks") await loadChunks();
+    } catch (err) {
+      $("buildLog").textContent = "Ошибка очистки: " + err.message;
+    }
+  }
+
+  async function startBuild() {
+    $("buildBtn").disabled = true;
+    $("spinner").hidden = false;
+    $("statusText").textContent = "запуск...";
+    $("buildLog").textContent = "Запуск пайплайна...\n";
+    try {
+      await api("/api/build", { method: "POST" });
+      startPolling();
+    } catch (err) {
+      $("buildLog").textContent = "Ошибка: " + err.message;
+      $("buildBtn").disabled = false;
+      $("spinner").hidden = true;
+    }
+  }
+
+  function startPolling() {
+    if (state.polling) return;
+    state.polling = setInterval(pollBuild, 900);
+    pollBuild();
+  }
+
+  async function pollBuild() {
+    try {
+      const build = await api("/api/build");
+      state.build = build;
+      renderBuild(build);
+      if (!build.running) {
+        clearInterval(state.polling);
+        state.polling = null;
+        await loadState();
+        if (state.view === "chunks") {
+          state.chunks.loaded = false;
+          state.chunks.selected = null;
+          await loadChunks();
+        }
+      }
+    } catch (err) {
+      $("statusText").textContent = "ошибка статуса";
+    }
+  }
+
+  $("chatForm").addEventListener("submit", sendChat);
+  $("chatClear").addEventListener("click", clearChat);
+  $("runEval").addEventListener("click", startEvaluation);
+  $("runCompare").addEventListener("click", startComparison);
+  $("runCitations").addEventListener("click", startCitations);
+  $("runScenarios").addEventListener("click", startScenarios);
+  $("compareMode").addEventListener("change", () => {
+    state.compareMode = $("compareMode").value;
+    state.compareOpen = 0;
+    renderComparison();
+  });
+  $("compareStrategy").addEventListener("change", () => {
+    state.compareStrategy = $("compareStrategy").value;
+    state.compareOpen = 0;
+    renderComparison();
+  });
+  $("buildBtn").addEventListener("click", startBuild);
+  $("clearChatsBtn").addEventListener("click", clearChats);
+  $("resetBtn").addEventListener("click", resetAll);
+  document.querySelectorAll(".view-tab").forEach((tab) => {
+    tab.addEventListener("click", () => switchView(tab.dataset.view));
+  });
+  document.querySelectorAll(".tab").forEach((tab) => {
+    tab.addEventListener("click", () => loadReport(tab.dataset.report));
+  });
+
+  document.querySelectorAll("#chunkStrategy button").forEach((button) => {
+    button.addEventListener("click", () => {
+      state.chunks.strategy = button.dataset.strategy;
+      state.chunks.loaded = false;
+      state.chunks.selected = null;
+      document.querySelectorAll("#chunkStrategy button").forEach((item) => {
+        item.classList.toggle("active", item === button);
+      });
+      loadChunks();
+    });
+  });
+  $("chunkSource").addEventListener("change", () => {
+    state.chunks.source = $("chunkSource").value;
+    state.chunks.loaded = false;
+    loadChunks();
+  });
+  $("chunkType").addEventListener("change", () => {
+    state.chunks.type = $("chunkType").value;
+    state.chunks.loaded = false;
+    loadChunks();
+  });
+  $("chunkProblems").addEventListener("change", () => {
+    state.chunks.problems = $("chunkProblems").checked;
+    state.chunks.loaded = false;
+    loadChunks();
+  });
+  $("chunkSearch").addEventListener("input", () => {
+    clearTimeout(state.chunks.timer);
+    state.chunks.timer = setTimeout(() => {
+      state.chunks.q = $("chunkSearch").value.trim();
+      state.chunks.loaded = false;
+      loadChunks();
+    }, 250);
+  });
+  $("chunkList").addEventListener("click", (event) => {
+    const element = event.target.closest(".chunk-item");
+    if (!element) return;
+    const item = state.chunks.items.find((chunk) => chunk.chunk_id === element.dataset.id);
+    if (item) selectChunk(item);
+  });
+
+  loadState().catch((err) => {
+    $("statusText").textContent = "ошибка загрузки";
+    $("buildLog").textContent = err.message;
+  });
+</script>
+</body>
+</html>

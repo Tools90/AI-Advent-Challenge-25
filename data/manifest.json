@@ -1,0 +1,203 @@
+{
+  "created_at": "2026-12-05T15:26:05.178971+00:00",
+  "corpus_dir": "corpus",
+  "document_count": 23,
+  "total_chars": 86597,
+  "estimated_pages": 48.1,
+  "pdf_pages": 9,
+  "model": "paraphrase-multilingual-MiniLM-L12-v2",
+  "documents": [
+    {
+      "source": "code/day20/agent.go",
+      "title": "agent",
+      "content_type": "code",
+      "chars": 5022,
+      "pdf_pages": 0,
+      "sha256": "fd08b95d519c61d93b3001bcae7bc6e138b1f407effb8bd349ee8622792651d4"
+    },
+    {
+      "source": "code/day20/deepseek.go",
+      "title": "deepseek",
+      "content_type": "code",
+      "chars": 4196,
+      "pdf_pages": 0,
+      "sha256": "601f96da7217b037c6066707872457e3c04ce93236806f570486e0fc591a5596"
+    },
+    {
+      "source": "code/day20/finance_mcp.go",
+      "title": "finance_mcp",
+      "content_type": "code",
+      "chars": 3240,
+      "pdf_pages": 0,
+      "sha256": "da77ef4f654e2f9129d90b1a463db2fc1e12b4cea3b8d0c042d2da6ced6161ec"
+    },
+    {
+      "source": "code/day20/main.go",
+      "title": "main",
+      "content_type": "code",
+      "chars": 13751,
+      "pdf_pages": 0,
+      "sha256": "5464b61dfd89c7e3ca3d914b5dc29b2fbd3ab0377aac37b6a709f2cfc89a2085"
+    },
+    {
+      "source": "code/day20/mcp.go",
+      "title": "mcp",
+      "content_type": "code",
+      "chars": 8702,
+      "pdf_pages": 0,
+      "sha256": "a84ffb133fb7bbded794760e95cf5feece6945d2373bb27e56e3b24c022aef39"
+    },
+    {
+      "source": "code/day20/mcp_servers_test.go",
+      "title": "mcp_servers_test",
+      "content_type": "code",
+      "chars": 2455,
+      "pdf_pages": 0,
+      "sha256": "ddd87b3d78b235149a0c7e3d0a91f5a7872b85c92325c13ec7c0c08336f3cc5f"
+    },
+    {
+      "source": "code/day20/orchestrator_test.go",
+      "title": "orchestrator_test",
+      "content_type": "code",
+      "chars": 2810,
+      "pdf_pages": 0,
+      "sha256": "7f85ab982c3e7bfa294b338cdb49a921ecaeb4a279aeda4bc2856e511176296e"
+    },
+    {
+      "source": "code/day20/store.go",
+      "title": "store",
+      "content_type": "code",
+      "chars": 2525,
+      "pdf_pages": 0,
+      "sha256": "e432d3f86e98e6d35be82d9430ba88bce32a3cb407e9c1c3e9a0feb661a18e0f"
+    },
+    {
+      "source": "code/day20/tools.go",
+      "title": "tools",
+      "content_type": "code",
+      "chars": 438,
+      "pdf_pages": 0,
+      "sha256": "da0308a453e2d69f76ab591ed34f0f787bd14370c317b3eb305ffb92d28b6876"
+    },
+    {
+      "source": "code/day20/weather_flags.go",
+      "title": "weather_flags",
+      "content_type": "code",
+      "chars": 1080,
+      "pdf_pages": 0,
+      "sha256": "0bb2edb8901cd16243f270e4b18d40678194548524b3715c4c25c749e0eaf342"
+    },
+    {
+      "source": "code/day20/weather_mcp.go",
+      "title": "weather_mcp",
+      "content_type": "code",
+      "chars": 5801,
+      "pdf_pages": 0,
+      "sha256": "86080a0f72831caa75d7816626fdfedf1885f153aa75be1f20c320a183757d6f"
+    },
+    {
+      "source": "docs/day16-observability.md",
+      "title": "AI Advent Challenge — День 6",
+      "content_type": "markdown",
+      "chars": 2602,
+      "pdf_pages": 0,
+      "sha256": "d33bf5d30b3257dc69931bcac6bee13390ea8d0dadd233cd07e76e0deb47fe52"
+    },
+    {
+      "source": "docs/day17-mcp.md",
+      "title": "AI Advent Challenge — День 17",
+      "content_type": "markdown",
+      "chars": 1279,
+      "pdf_pages": 0,
+      "sha256": "68ce771d0e7268072023d351f3a7be04159382faba888ada406f2ea51aba01da"
+    },
+    {
+      "source": "docs/day18-scheduler.md",
+      "title": "AI Advent Challenge — День 18",
+      "content_type": "markdown",
+      "chars": 1519,
+      "pdf_pages": 0,
+      "sha256": "008e1e8c8cea3fc3d9eb084f663efdcdba7cacde480e32af43515a05076f1b88"
+    },
+    {
+      "source": "docs/day19-pipeline.md",
+      "title": "AI Advent Challenge — День 19",
+      "content_type": "markdown",
+      "chars": 1370,
+      "pdf_pages": 0,
+      "sha256": "6493fe3c782c90dfdb5d9d288935f5f787f5a5fcd72d71ea3222d7d3d1b11924"
+    },
+    {
+      "source": "docs/day20-orchestration.md",
+      "title": "AI Advent Challenge — День 20",
+      "content_type": "markdown",
+      "chars": 2760,
+      "pdf_pages": 0,
+      "sha256": "268804cdc85b464b582e2fe62e364b0419da6a5a49412cd13c8ee005c6a2f03c"
+    },
+    {
+      "source": "docs/day21-rag-index.md",
+      "title": "AI Advent Challenge — День 21",
+      "content_type": "markdown",
+      "chars": 3289,
+      "pdf_pages": 0,
+      "sha256": "60756821e69e46125bb16407960ee68196023dc095aabdf845c3f843a3640a06"
+    },
+    {
+      "source": "docs/day22-rag.md",
+      "title": "AI Advent Challenge — День 22",
+      "content_type": "markdown",
+      "chars": 2219,
+      "pdf_pages": 0,
+      "sha256": "fd8e68997c770bf499f128b50dfc3b9fe5e794a3ad20fb7541a881664abc4a23"
+    },
+    {
+      "source": "docs/day23-rerank.md",
+      "title": "AI Advent Challenge — День 23",
+      "content_type": "markdown",
+      "chars": 1919,
+      "pdf_pages": 0,
+      "sha256": "5702443c62fff8f9706902eaff467ceba0e5137fb67d0011b113ed9af84b1ad8"
+    },
+    {
+      "source": "docs/day24-citations.md",
+      "title": "AI Advent Challenge — День 24",
+      "content_type": "markdown",
+      "chars": 1781,
+      "pdf_pages": 0,
+      "sha256": "646add3aa2a9b483e4410774941d8bbbda6210c6be37a3848c5d6790e78f2c36"
+    },
+    {
+      "source": "docs/day6-agent-console.md",
+      "title": "AI Advent Challenge — День 6",
+      "content_type": "markdown",
+      "chars": 2602,
+      "pdf_pages": 0,
+      "sha256": "d33bf5d30b3257dc69931bcac6bee13390ea8d0dadd233cd07e76e0deb47fe52"
+    },
+    {
+      "source": "docs/day8-agents.md",
+      "title": "AI Advent Challenge — День 8",
+      "content_type": "markdown",
+      "chars": 6807,
+      "pdf_pages": 0,
+      "sha256": "63c338bdab1b5f43e92208c8cd32ea405c5023b9b995a7dae980f8045ecada69"
+    },
+    {
+      "source": "pdf/rag-russian.pdf",
+      "title": "Retrieval-Augmented Generation: русскоязычный обзор",
+      "content_type": "pdf",
+      "chars": 8430,
+      "pdf_pages": 9,
+      "sha256": "83dcaddded73867b282d48bf8249473956e460d3f0bf32ca617a0a79f98be1d0"
+    }
+  ],
+  "strategies": {
+    "fixed": {
+      "chunk_count": 173
+    },
+    "structural": {
+      "chunk_count": 238
+    }
+  }
+}
